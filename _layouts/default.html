@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" data-icons="{{ '/icons.svg' | relative_url }}?v={{ site.time | date: '%s' }}" data-tool="{{ '/tool' | relative_url }}">
+<head>
+  {% include head-meta.html %}
+  {%- if page.analytics %}
+  {% include analytics.html %}
+  {%- endif %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="site">
+    {% include header.html %}
+    <main id="main-content" class="main" tabindex="-1">
+      {{ content }}
+    </main>
+    {% include footer.html %}
+  </div>
+  {%- for name in page.scripts %}
+  <script src="{{ name | prepend: '/' | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+  {%- endfor %}
+</body>
+</html>

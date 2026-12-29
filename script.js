@@ -30,7 +30,9 @@
 
   function showLoading() {
     var box = el("div", null, "notice notice-info");
-    box.appendChild(icon("spinner"));
+    var spinner = icon("spinner");
+    spinner.classList.add("icon-spin");
+    box.appendChild(spinner);
     box.appendChild(el("p", "Loading file information"));
     out.textContent = "";
     out.appendChild(box);

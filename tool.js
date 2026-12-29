@@ -309,7 +309,7 @@
   function disarmReset() {
     clearTimeout(resetTimer);
     resetBtn.dataset.armed = "";
-    resetLabel.textContent = "Reset";
+    resetLabel.textContent = "Reset form";
   }
   resetBtn.addEventListener("click", function () {
     if (anyFilled() && !resetBtn.dataset.armed) {
@@ -333,8 +333,9 @@
 
   var idCopied = document.getElementById("idStatus");
   idBtn.addEventListener("click", function () {
-    if (!lastFile) return;
+    if (!lastFile || idBtn.disabled) return;
     var file = lastFile;
+    idBtn.disabled = true; // no double clicks while the map is checked
     var mapPromise = fetch("map-1.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
     mapPromise.then(function (map) {
       var id;
@@ -343,6 +344,10 @@
       document.getElementById("idSnippet").value = "  " + entry;
       document.getElementById("idUrl").value = baseUrl + "?id=" + id;
       idResult.hidden = false;
+    }).catch(function () {
+      status.textContent = "A short ID could not be created in this browser.";
+    }).then(function () {
+      idBtn.disabled = !lastFile;
     });
   });
   [["idCopySnippet", "idSnippet", "Entry copied."], ["idCopyUrl", "idUrl", "Short link copied."]].forEach(function (c) {

@@ -1,37 +1,12 @@
 ---
+layout: default
 permalink: /
 meta_title: Secure Links | It Is Unique Official
 meta_description: View file details and download links shared through Secure Links.
+analytics: true
+scripts: [lib, ui, script]
 ---
-<!DOCTYPE html>
-<html lang="en" data-icons="{{ '/icons.svg' | relative_url }}?v={{ site.time | date: '%s' }}" data-tool="{{ '/tool' | relative_url }}">
-<head>
-  {% include head-meta.html %}
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8TBNP1ZHFJ"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    // Never send the query string or #k= fragment (it holds the decryption key) to analytics.
-    gtag('config', 'G-8TBNP1ZHFJ', { page_location: location.origin + location.pathname, page_title: 'Secure Links' });
-  </script>
-</head>
-<body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  {% include header.html %}
-
-  <main id="main-content" tabindex="-1">
-    <h1 id="page-title">File information</h1>
-    <div id="output" aria-live="polite" aria-busy="true">
-      <noscript><div class="notice notice-error" role="alert">{% include icon.html name="circle-exclamation" %}<p>JavaScript is required to display file information.</p></div></noscript>
-    </div>
-  </main>
-
-  {% include footer.html %}
-
-  <script src="{{ '/lib.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
-  <script src="{{ '/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
-  <script src="{{ '/script.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
-</body>
-</html>
+<h1 id="page-title">File information</h1>
+<div id="output" class="output" aria-live="polite" aria-busy="true">
+  <noscript><div class="notice notice-error" role="alert">{% include icon.html name="circle-exclamation" %}<p>JavaScript is required to display file information.</p></div></noscript>
+</div>

@@ -18,9 +18,9 @@ If you create a link you must own the rights to the content or have permission o
 
 ## Submitting a complaint
 
-If you believe a link or record on this site infringes your rights, email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> with the subject "Copyright complaint". Please include:
+If you believe a link or record on this site infringes your rights, open an issue through the <a href="{{ '/contact' | relative_url }}">contact page</a> titled "Copyright complaint". GitHub issues are public, so do not post phone numbers, addresses or other private details; give a name or organisation and a way to reply in the issue, and we will say if we need more. Please include:
 
-1. Your name, your contact details and, if you act for someone else, your authority to do so.
+1. Your name or organisation and, if you act for someone else, your authority to do so.
 2. A description of the work you say is infringed, and proof or details of your ownership or licence.
 3. The complete Secure Links link you are complaining about, including the part after `#`, so that we can open it. For short links, the `?id=` address.
 4. Where the infringing file is located (the destination address), if you know it.

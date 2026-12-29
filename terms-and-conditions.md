@@ -81,4 +81,4 @@ We may revise these Terms. The date at the top shows the latest revision. Contin
 
 ## 16. Contact
 
-Questions about these Terms: <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>, or see the <a href="{{ '/contact' | relative_url }}">contact page</a>.
+Questions about these Terms: see the <a href="{{ '/contact' | relative_url }}">contact page</a>.

@@ -41,4 +41,4 @@ To the extent permitted by law, {{ site.owner }} is not responsible for losses t
 
 ## Contact
 
-Questions: <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> or the <a href="{{ '/contact' | relative_url }}">contact page</a>.
+Questions: see the <a href="{{ '/contact' | relative_url }}">contact page</a>.

@@ -77,7 +77,7 @@ Depending on where you live, including under India's Digital Personal Data Prote
 
 ## 13. Contact
 
-For privacy questions or requests, email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> or see the <a href="{{ '/contact' | relative_url }}">contact page</a>.
+For privacy questions or requests, use the <a href="{{ '/contact' | relative_url }}">contact page</a>. It is a public GitHub issue tracker, so please do not post personal data. Describe your request in general terms, and we will say in the issue if we need more.
 
 ## 14. Changes to this policy
 

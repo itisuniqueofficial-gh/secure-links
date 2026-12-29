@@ -17,10 +17,11 @@ exclude:
   - LICENSE
   - social-preview.svg
 
-# Site identity and contact details used by the legal pages and footer.
+# Site identity, contact channel and analytics, used by templates and legal pages.
 # Update here; no page text needs to change.
 owner: It Is Unique Official
-owner_url: "https://www.itisuniqueofficial.com"
-contact_email: support@itisuniqueofficial.com
+repo_url: "https://github.com/itisuniqueofficial-gh/secure-links"
+contact_url: "https://github.com/itisuniqueofficial-gh/secure-links/issues"
+ga_id: "G-8TBNP1ZHFJ"
 governing_law: India
 legal_updated: 2026-12-30

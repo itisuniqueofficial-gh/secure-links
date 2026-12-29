@@ -1,0 +1,8 @@
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ site.ga_id }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  // Never send the query string or the #k= fragment (it holds the decryption key) to analytics.
+  gtag('config', '{{ site.ga_id }}', { page_location: location.origin + location.pathname, page_title: 'Secure Links' });
+</script>

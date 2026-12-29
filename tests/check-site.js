@@ -95,6 +95,38 @@ if (/innerHTML|insertAdjacentHTML|document\.write|eval\(/.test(allCode)) {
   fail("unsafe HTML injection API in site scripts");
 }
 
+
+// External references must be on an explicit allow-list (each one needs a purpose).
+const ALLOWED_EXTERNAL = [
+  /^https:\/\/github\.com\/itisuniqueofficial-gh\/secure-links\/issues$/,
+  /^https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-[A-Z0-9]+$/,
+  /^https:\/\/sl\.itisuniqueofficial\.com\//,
+];
+for (const page of [...APP, ...LEGAL]) {
+  if (!exists(page)) continue;
+  const html = read(page);
+  for (const m of html.matchAll(/(?:href|src|content)="(https?:\/\/[^"]+)"/g)) {
+    if (!ALLOWED_EXTERNAL.some((re) => re.test(m[1]))) fail(`${page}: unexpected external reference ${m[1]}`);
+  }
+  if (/mailto:/.test(html)) fail(`${page}: unexpected mailto link`);
+  if ((html.match(/<header[\s>]/g) || []).length !== 1 || (html.match(/<main[\s>]/g) || []).length !== 1 || (html.match(/<footer[\s>]/g) || []).length !== 1) fail(`${page}: expected one header, main and footer`);
+  if (!/<div class="site">/.test(html)) fail(`${page}: not inside the shared .site box`);
+  // legal links appear once per page (footer only), not repeated in navigation blocks
+  if ((html.match(/aria-label="Legal and information"/g) || []).length !== 1) fail(`${page}: legal navigation must appear once`);
+}
+
+// Every class defined in styles.css must be used by a page, script or the Liquid templates.
+if (exists("styles.css")) {
+  const css = read("styles.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const used = [...APP, ...LEGAL, "script.js", "tool.js", "ui.js"].filter(exists).map(read).join("\n");
+  const defined = new Set([...css.matchAll(/\.([a-z][\w-]*)/gi)].map((m) => m[1]).filter((c) => !/^\d/.test(c)));
+  for (const cls of defined) {
+    // notice-<kind> classes are assembled in script.js as "notice-" + kind
+    const dynamic = /^notice-(info|error|warning)$/.test(cls) && new RegExp(`notice\\("${cls.slice(7)}"`).test(used);
+    if (!dynamic && !new RegExp(`(^|[^\\w-])${cls}($|[^\\w-])`).test(used)) fail(`styles.css: unused class .${cls}`);
+  }
+}
+
 if (errors.length) {
   console.error(errors.map((e) => "FAIL " + e).join("\n"));
   process.exit(1);

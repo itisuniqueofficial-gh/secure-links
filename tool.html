@@ -1,113 +1,94 @@
 ---
+layout: default
 permalink: /tool
 meta_title: Link Generator | Secure Links
 meta_description: Create a Secure Links download page address for a file.
+scripts: [lib, ui, tool]
 ---
-<!DOCTYPE html>
-<html lang="en" data-icons="{{ '/icons.svg' | relative_url }}?v={{ site.time | date: '%s' }}">
-<head>
-  {% include head-meta.html %}
-</head>
-<body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  {% include header.html %}
+<h1>Link generator</h1>
+<p class="lead">Enter the file details and paste your download addresses. The link and preview update as you type.</p>
 
-  <main id="main-content" tabindex="-1">
-    <h1>Link generator</h1>
-    <p class="lead">Enter the file details and paste your download addresses. The link and preview update as you type.</p>
+<form id="generateForm" autocomplete="off" novalidate data-site-root="{{ '/' | relative_url }}">
+  <fieldset class="card">
+    <legend>File details</legend>
+    <div class="field">
+      <label for="name">File name <span class="required">Required</span></label>
+      <input id="name" type="text" placeholder="Movie Example.mp4" required aria-required="true" aria-describedby="name-error">
+      <p id="name-error" class="field-error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="size">File size <span class="required">Required</span></label>
+      <input id="size" type="text" placeholder="1.2 GB" required aria-required="true" aria-describedby="size-hint size-error">
+      <p id="size-hint" class="hint">A number and a unit: B, KB, MB, GB or TB.</p>
+      <p id="size-error" class="field-error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="desc">Description <span class="required">Required</span></label>
+      <input id="desc" type="text" placeholder="1080p, BluRay" required aria-required="true" aria-describedby="desc-error">
+      <p id="desc-error" class="field-error" hidden></p>
+    </div>
+  </fieldset>
 
-    <form id="generateForm" autocomplete="off" novalidate data-site-root="{{ '/' | relative_url }}">
-      <fieldset class="card">
-        <legend>File details</legend>
-        <div class="field">
-          <label for="name">File name <span class="required">Required</span></label>
-          <input id="name" type="text" placeholder="Movie Example.mp4" required aria-required="true" aria-describedby="name-error">
-          <p id="name-error" class="field-error" hidden></p>
-        </div>
-        <div class="field">
-          <label for="size">File size <span class="required">Required</span></label>
-          <input id="size" type="text" placeholder="1.2 GB" required aria-required="true" aria-describedby="size-hint size-error">
-          <p id="size-hint" class="hint">A number and a unit: B, KB, MB, GB or TB.</p>
-          <p id="size-error" class="field-error" hidden></p>
-        </div>
-        <div class="field">
-          <label for="desc">Description <span class="required">Required</span></label>
-          <input id="desc" type="text" placeholder="1080p, BluRay" required aria-required="true" aria-describedby="desc-error">
-          <p id="desc-error" class="field-error" hidden></p>
-        </div>
-      </fieldset>
+  <fieldset class="card">
+    <legend>Download URLs</legend>
+    <p class="hint">Paste each place the file can be downloaded from. Mega, Google Drive and Telegram are recognised automatically. Any other https:// address works too.</p>
+    <div id="sources" class="sources"></div>
+    <p id="sources-error" class="field-error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" id="addBtn" class="btn">{% include icon.html name="plus" %}<span>Add another download URL</span></button>
+    </div>
+  </fieldset>
 
-      <fieldset class="card">
-        <legend>Download URLs</legend>
-        <p class="hint">Paste each place the file can be downloaded from. Mega, Google Drive and Telegram are recognised automatically. Any other https:// address works too.</p>
-        <div id="sources" class="sources"></div>
-        <p id="sources-error" class="field-error" role="alert" hidden></p>
-        <div class="actions">
-          <button type="button" id="addBtn" class="btn">{% include icon.html name="plus" %}<span>Add another download URL</span></button>
-        </div>
-      </fieldset>
+</form>
 
+<section class="card result" aria-labelledby="result-heading">
+  <h2 id="result-heading" class="section-title">Your link</h2>
+  <label for="output" class="sr-only">Generated link</label>
+  <textarea id="output" readonly rows="4" placeholder="The link appears here when the form is complete."></textarea>
+  <div class="actions">
+    <button id="copyBtn" type="button" class="btn btn-primary" disabled>{% include icon.html name="copy" %}<span>Copy link</span></button>
+    <a id="openBtn" class="btn" target="_blank" rel="noopener noreferrer" aria-disabled="true">{% include icon.html name="arrow-up-right-from-square" %}<span>Open link</span></a>
+    <button type="button" id="resetBtn" class="btn">{% include icon.html name="rotate-left" %}<span>Reset form</span></button>
+  </div>
+  <p id="status" class="small" role="status"></p>
+  <div id="preview" hidden>
+    <h3 class="section-title">Download buttons preview</h3>
+    <div id="previewButtons"></div>
+  </div>
+  <p class="small">{% include icon.html name="circle-info" %} The details are encrypted inside the link, and the key is the part after <code>#</code>. Anyone who has the complete link can open it and see the download addresses. This is not a password or access control, so share it only with people who may download the file.</p>
+
+  <details id="shortId" class="advanced">
+    <summary>Short link with an ID (optional)</summary>
+    <p class="small">A short link such as <code>/?id=abc</code> needs the file details to be stored in <code>map-1.json</code> in the GitHub repository. A static site cannot save them by itself, so this creates a random ID and the entry for you to add. The stored entry is readable text in the public repository.</p>
+    <div class="actions">
+      <button id="idBtn" type="button" class="btn" disabled>{% include icon.html name="link" %}<span>Create ID and entry</span></button>
+    </div>
+    <div id="idResult" hidden>
+      <label for="idUrl">Short link (works after the entry is published)</label>
+      <input id="idUrl" type="text" readonly>
+      <label for="idSnippet">Entry to add inside <code>map-1.json</code></label>
+      <textarea id="idSnippet" readonly rows="6" spellcheck="false"></textarea>
+      <p class="small">Add the entry to <code>map-1.json</code> (separate it from other entries with a comma), commit it, and wait for the deployment. Until then the short link shows "File not found".</p>
       <div class="actions">
-        <button type="button" id="resetBtn" class="btn">{% include icon.html name="rotate-left" %}<span>Reset</span></button>
+        <button id="idCopySnippet" type="button" class="btn">{% include icon.html name="copy" %}<span>Copy entry</span></button>
+        <button id="idCopyUrl" type="button" class="btn">{% include icon.html name="copy" %}<span>Copy short link</span></button>
       </div>
-    </form>
+      <p id="idStatus" class="small" role="status"></p>
+    </div>
+  </details>
+</section>
 
-    <section class="card result" aria-labelledby="result-heading">
-      <h2 id="result-heading" class="section-title">Your link</h2>
-      <label for="output" class="sr-only">Generated link</label>
-      <textarea id="output" readonly rows="3" placeholder="The link appears here when the form is complete."></textarea>
-      <div class="actions">
-        <button id="copyBtn" type="button" class="btn btn-primary" disabled>{% include icon.html name="copy" %}<span>Copy link</span></button>
-        <a id="openBtn" class="btn" target="_blank" rel="noopener noreferrer" aria-disabled="true">{% include icon.html name="arrow-up-right-from-square" %}<span>Open link</span></a>
-      </div>
-      <p id="status" class="small" role="status"></p>
-      <div id="preview" hidden>
-        <h3 class="section-title">Download buttons preview</h3>
-        <div id="previewButtons"></div>
-      </div>
-      <p class="small">{% include icon.html name="circle-info" %} The details are encrypted inside the link, and the key is the part after <code>#</code>. Anyone who has the complete link can open it and see the download addresses. This is not a password or access control, so share it only with people who may download the file.</p>
-
-      <details id="shortId" class="advanced">
-        <summary>Short link with an ID (optional)</summary>
-        <p class="small">A short link such as <code>/?id=abc</code> needs the file details to be stored in <code>map-1.json</code> in the GitHub repository. A static site cannot save them by itself, so this creates a random ID and the entry for you to add. The stored entry is readable text in the public repository.</p>
-        <div class="actions">
-          <button id="idBtn" type="button" class="btn" disabled>{% include icon.html name="link" %}<span>Create ID and entry</span></button>
-        </div>
-        <div id="idResult" hidden>
-          <label for="idUrl">Short link (works after the entry is published)</label>
-          <input id="idUrl" type="text" readonly>
-          <label for="idSnippet">Entry to add inside <code>map-1.json</code></label>
-          <textarea id="idSnippet" readonly rows="6" spellcheck="false"></textarea>
-          <p class="small">Add the entry to <code>map-1.json</code> (separate it from other entries with a comma), commit it, and wait for the deployment. Until then the short link shows "File not found".</p>
-          <div class="actions">
-            <button id="idCopySnippet" type="button" class="btn">{% include icon.html name="copy" %}<span>Copy entry</span></button>
-            <button id="idCopyUrl" type="button" class="btn">{% include icon.html name="copy" %}<span>Copy short link</span></button>
-          </div>
-          <p id="idStatus" class="small" role="status"></p>
-        </div>
-      </details>
-    </section>
-
-    <template id="sourceTemplate">
-      <div class="source">
-        <div class="field">
-          <label>Download URL</label>
-          <input type="text" class="source-url" inputmode="url" placeholder="https://" autocapitalize="off" spellcheck="false">
-        </div>
-        <div class="field">
-          <label>Provider name <span class="optional">Optional</span></label>
-          <input type="text" class="source-label" maxlength="40" spellcheck="false" placeholder="Shown on the button, e.g. Mirror 1">
-        </div>
-        <button type="button" class="btn source-remove">{% include icon.html name="trash-can" %}<span>Remove</span></button>
-        <p class="field-error source-error" hidden></p>
-      </div>
-    </template>
-  </main>
-
-  {% include footer.html %}
-
-  <script src="{{ '/lib.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
-  <script src="{{ '/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
-  <script src="{{ '/tool.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
-</body>
-</html>
+<template id="sourceTemplate">
+  <div class="source">
+    <div class="field">
+      <label>Download URL</label>
+      <input type="text" class="source-url" inputmode="url" placeholder="https://" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label>Provider name <span class="optional">Optional</span></label>
+      <input type="text" class="source-label" maxlength="40" spellcheck="false" placeholder="Shown on the button, e.g. Mirror 1">
+    </div>
+    <button type="button" class="btn source-remove">{% include icon.html name="trash-can" %}<span>Remove</span></button>
+    <p class="field-error source-error" hidden></p>
+  </div>
+</template>

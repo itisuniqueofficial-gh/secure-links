@@ -20,6 +20,7 @@ Live site:
 - `icons.svg` is a Font Awesome Free subset (CC BY 4.0); `styles.css` is the single stylesheet
 - `tests/` contains unit tests (`npm test`) and post-build site checks
 - `map-1.json` and `map-2.json` store file metadata
+- `_layouts/default.html` is the one page shell (header, boxed `main`, footer, scripts); `_layouts/legal.html` adds the document heading for legal pages
 - `_includes/` contains shared Jekyll fragments
 - `_config.yml` configures the Jekyll build and the site identity
 - `_headers` sets Cloudflare Pages response headers and caching
@@ -61,7 +62,7 @@ Download buttons show provider names ("Download from MEGA", "Custom Download 1")
 
 ## Legal pages
 
-Privacy Policy, Terms & Conditions, Disclaimer, Acceptable Use Policy, Copyright Policy and Contact are Markdown files in the repository root (`layout: legal`). Owner name, contact email, governing law and the last-updated date live in `_config.yml`; the footer and related-page lists come from `_data/legal.yml`. These pages are indexable (`index, follow`, canonical, sitemap); the viewer, generator and 404 page stay `noindex, nofollow`.
+Privacy Policy, Terms & Conditions, Disclaimer, Acceptable Use Policy, Copyright Policy and Contact are Markdown files in the repository root (`layout: legal`). Owner name, contact channel, analytics ID, governing law and the last-updated date live in `_config.yml`; the footer and related-page lists come from `_data/legal.yml`. These pages are indexable (`index, follow`, canonical, sitemap); the viewer, generator and 404 page stay `noindex, nofollow`.
 
 The texts describe how the site works today (static hosting, client-side encryption, Google Analytics on the viewer page only, Cloudflare Pages hosting). They are operational disclosures, not legal advice: have them reviewed by a qualified lawyer (including against India's Digital Personal Data Protection Act, 2023 and its rules) and update them whenever the site's data practices change.
 
@@ -89,11 +90,9 @@ The JSON map files use this structure:
 }
 ```
 
-## Support
+## Contact
 
-- Website: `https://www.itisuniqueofficial.com`
-- Support: `support@itisuniqueofficial.com`
-- Security: see the organization `SECURITY.md`
+Questions, abuse reports, privacy requests and copyright complaints go through the repository's issue tracker (see the Contact page on the site). Issues are public.
 
 ## License
 

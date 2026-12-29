@@ -32,7 +32,7 @@ The generator accepts only public `https://` addresses and refuses other schemes
 
 ## Reporting abuse
 
-If you find a link that breaks this policy, email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> (see also the <a href="{{ '/contact' | relative_url }}">contact page</a>). Include the complete link (including the part after `#`, so that we can open it), what is wrong with it, and how we can reach you. Reports of infringement should follow the <a href="{{ '/copyright-policy' | relative_url }}">Copyright Policy</a>.
+If you find a link that breaks this policy, report it through the <a href="{{ '/contact' | relative_url }}">contact page</a>. Include the complete link (including the part after `#`, so that we can open it), what is wrong with it, and how we can reach you. Reports of infringement should follow the <a href="{{ '/copyright-policy' | relative_url }}">Copyright Policy</a>.
 
 ## What we can do
 
