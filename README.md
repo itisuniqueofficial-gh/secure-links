@@ -11,14 +11,13 @@ Live site:
 - Download links for supported providers
 - Simple GitHub Pages deployment
 - Responsive static frontend
-- Giscus-powered comments
 
 ## Project Structure
 
 - `index.html` renders file information
 - `tool.html` provides the link generator tool
-- `lib.js` holds shared Base64 and provider validation; `script.js` (viewer), `tool.js` (generator) and `comments.js` (lazy Giscus) are page logic
-- `styles.css` is the single stylesheet
+- `lib.js` holds shared Base64, URL and provider validation; `script.js` (viewer), `tool.js` (generator) and `ui.js` (DOM helpers) are page logic
+- `icons.svg` is a Font Awesome Free subset (CC BY 4.0); `styles.css` is the single stylesheet
 - `tests/` contains unit tests (`npm test`) and post-build site checks
 - `map-1.json` and `map-2.json` store file metadata
 - `_includes/` contains shared Jekyll fragments
@@ -47,13 +46,22 @@ url: "https://sl.itisuniqueofficial.com"
 
 If the domain changes, update both `_config.yml` and `CNAME`.
 
+## Link format
+
+Generated links look like `/?v=2&name=...&size=...&desc=...&mg=ID%23KEY&gd=FILEID&tg=VALUE&u1=https%3A%2F%2F...&n1=Name`.
+
+- `mg`, `gd`, `tg`: Mega (`ID#KEY`), Google Drive file ID, Telegram start value.
+- `u1`, `u2`, ...: custom https download URLs (up to 25), with optional provider names `n1`, `n2`, ...
+- Links without `v=2` (older Base64 links) and `?id=file1` / `?2&id=file1` map lookups keep working.
+- Custom URLs must be public `https://` addresses. They are stored exactly as entered.
+
 ## Behavior notes
 
-- Map files are fetched with normal HTTP caching (GitHub Pages: `max-age=600` plus ETag), so metadata edits appear within about ten minutes.
-- `?2&id=...` selects `map-2.json`. An empty or missing map shows a clear message.
-- Provider values are validated before links are built (Mega `ID#KEY`, Google Drive file ID, Telegram start value); invalid values are reported, never linked.
-- Base64 in generated URLs is encoding, not encryption.
-- Deployment: `.github/workflows/pages-validation.yml` runs tests, builds with Jekyll, checks the output, then deploys via GitHub Actions. Pages source must be set to "GitHub Actions".
+- Maps are fetched with normal HTTP caching (GitHub Pages: `max-age=600` plus ETag), so edits appear within about ten minutes. Map entries may also contain `"links": [{"label": "...", "url": "https://..."}]`.
+- An empty or missing map shows a clear message.
+- Every page ships `<meta name="robots" content="noindex, nofollow">`. GitHub Pages cannot send an `X-Robots-Tag` header, so the meta tag is the only mechanism. `robots.txt` allows crawling so the directive can be read.
+- Base64 or plain parameters are encoding, not encryption.
+- Deployment: `.github/workflows/pages-validation.yml` runs tests, builds with Jekyll, checks the output, then deploys via GitHub Actions.
 
 ## Data Format
 

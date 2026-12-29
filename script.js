@@ -2,158 +2,175 @@
   "use strict";
 
   var SL = window.SecureLinks;
+  var el = SLUI.el;
+  var icon = SLUI.icon;
   var out = document.getElementById("output");
+  var title = document.getElementById("page-title");
   var FETCH_TIMEOUT_MS = 10000;
-
-  function el(tag, text, className) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
 
   function setBusy(busy) {
     out.setAttribute("aria-busy", busy ? "true" : "false");
   }
 
-  function renderMessage(text, kind, retry) {
+  /** Notice card: kind is "info", "error" or "warning". */
+  function notice(kind, text, extra) {
+    var box = el("div", null, "notice notice-" + kind);
+    if (kind === "error") box.setAttribute("role", "alert");
+    box.appendChild(icon(kind === "info" ? "circle-info" : kind === "error" ? "circle-exclamation" : "triangle-exclamation"));
+    box.appendChild(el("p", text));
+    if (extra) box.appendChild(extra);
+    return box;
+  }
+
+  function show(node) {
     out.textContent = "";
-    var p = el("p", text, "message " + kind);
-    if (kind === "error") p.setAttribute("role", "alert");
-    out.appendChild(p);
-    if (retry) {
-      var btn = el("button", "Try again", "btn");
-      btn.type = "button";
-      btn.addEventListener("click", retry);
-      out.appendChild(btn);
-    }
+    out.appendChild(node);
     setBusy(false);
   }
 
-  function field(label, value) {
-    var p = el("p");
-    p.appendChild(el("strong", label + ": "));
-    p.appendChild(document.createTextNode(typeof value === "string" && value.trim() ? value : "N/A"));
-    return p;
+  function showLoading() {
+    var box = el("div", null, "notice notice-info");
+    box.appendChild(icon("spinner"));
+    box.appendChild(el("p", "Loading file information"));
+    out.textContent = "";
+    out.appendChild(box);
+    setBusy(true);
+  }
+
+  function showEmpty() {
+    var link = el("a", "Open the link generator", "inline-link");
+    link.href = document.documentElement.dataset.tool;
+    var box = notice("info", "No file selected. Open a complete Secure Links address to see file details.");
+    box.appendChild(link);
+    show(box);
+  }
+
+  function iconButton(label, iconName, className) {
+    var b = el("button", null, "btn " + (className || ""));
+    b.type = "button";
+    b.appendChild(icon(iconName));
+    b.appendChild(el("span", label));
+    return b;
+  }
+
+  function detail(dl, label, value) {
+    var text = SL.cleanText(value);
+    if (!text) return; // hide empty sections
+    var wrap = el("div", null, "detail");
+    wrap.appendChild(el("dt", label));
+    wrap.appendChild(el("dd", text));
+    dl.appendChild(wrap);
+  }
+
+  function actions() {
+    var wrap = el("div", null, "actions");
+    var status = el("p", null, "small");
+    status.setAttribute("role", "status");
+
+    var copy = iconButton("Copy link", "copy");
+    copy.addEventListener("click", function () {
+      SLUI.copyText(window.location.href).then(function (ok) {
+        SLUI.flash(status, ok ? "Link copied to clipboard." : "Copy failed. Copy the address from the browser address bar instead.");
+      });
+    });
+    wrap.appendChild(copy);
+
+    if (typeof navigator.share === "function") {
+      var share = iconButton("Share", "share-nodes");
+      share.addEventListener("click", function () {
+        navigator.share({ title: document.title, url: window.location.href }).catch(function (err) {
+          if (err && err.name !== "AbortError") SLUI.flash(status, "Sharing failed. Use Copy link instead.");
+        });
+      });
+      wrap.appendChild(share);
+    }
+    return [wrap, status];
   }
 
   function renderFile(file) {
     var built = SL.buildLinks(file);
-    out.textContent = "";
+    var name = SL.cleanText(file.name) || "Untitled file";
+    var card = el("article", null, "card");
 
-    var info = el("div", null, "file-info");
-    info.appendChild(field("Name", file.name));
-    info.appendChild(field("Size", file.size));
-    info.appendChild(field("Description", file.desc));
-    out.appendChild(info);
+    title.textContent = name;
+    document.title = name + " | Secure Links";
 
+    var dl = el("dl", null, "details");
+    detail(dl, "Size", file.size);
+    detail(dl, "Description", file.desc);
+    if (dl.children.length) card.appendChild(dl);
+
+    var heading = el("h2", "Download", "section-title");
+    card.appendChild(heading);
     if (built.links.length) {
-      var links = el("div", null, "links");
-      built.links.forEach(function (l) {
-        var a = el("a", "Download via " + l.label, l.key);
-        a.href = l.href;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.setAttribute("aria-label", "Download via " + l.label + " (opens in a new tab)");
-        links.appendChild(a);
-      });
-      out.appendChild(links);
+      card.appendChild(SLUI.providerButtons(built.links));
     } else {
-      out.appendChild(el("p", "No valid download links are available for this file.", "message error"));
+      card.appendChild(notice("error", "No download link is available for this file."));
     }
     if (built.invalid.length) {
-      out.appendChild(
-        el("p", "Skipped invalid link(s): " + built.invalid.join(", ") + ".", "message warning")
-      );
+      card.appendChild(notice("warning", built.invalid.join(", ") + (built.invalid.length > 1 ? " links are" : " link is") + " unavailable because the stored address is not valid."));
     }
 
-    if (typeof file.name === "string" && file.name.trim()) {
-      document.title = file.name.trim() + " | Secure Links";
+    actions().forEach(function (n) { card.appendChild(n); });
+    show(card);
+  }
+
+  function renderProblem(text, retry) {
+    var extra = null;
+    if (retry) {
+      extra = iconButton("Try again", "arrow-rotate-right");
+      extra.addEventListener("click", retry);
     }
-    setBusy(false);
+    title.textContent = "File information";
+    show(notice("error", text, extra));
   }
 
-  function setNoindex() {
-    var robots = document.querySelector('meta[name="robots"]');
-    if (robots) robots.setAttribute("content", "noindex,follow");
-  }
-
-  function fromQueryOverride(params) {
-    var file = {};
-    var bad = [];
-    SL.CONFIG.queryKeys.forEach(function (key) {
-      if (!params.has(key)) return;
-      var decoded = SL.b64decode(params.get(key));
-      if (decoded === null) bad.push(key);
-      else file[key] = decoded;
-    });
-    return { file: file, bad: bad };
-  }
-
-  function loadFromMap(mapNumber, fileId) {
-    var mapFile = "map-" + mapNumber + ".json";
+  function loadMap(request) {
+    var mapFile = "map-" + request.map + ".json";
     var controller = typeof AbortController === "function" ? new AbortController() : null;
     var timer = controller && setTimeout(function () { controller.abort(); }, FETCH_TIMEOUT_MS);
-    var retry = function () { renderMessage("Loading file information…", "status"); setBusy(true); loadFromMap(mapNumber, fileId); };
+    var problem = function (kind) { var e = new Error(kind); e.kind = kind; return e; };
 
-    // Default HTTP caching: GitHub Pages sends ETag + max-age=600, so repeat
-    // visits are cheap and metadata updates appear within ten minutes.
+    // Default HTTP caching: GitHub Pages sends ETag and max-age=600, so repeat
+    // visits are cheap and metadata edits show up within about ten minutes.
     fetch(mapFile, controller ? { signal: controller.signal } : undefined)
       .then(function (res) {
-        if (res.status === 404) {
-          var e = new Error("missing");
-          e.kind = "missing";
-          throw e;
-        }
+        if (res.status === 404) throw problem("missing");
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.text();
       })
       .then(function (text) {
-        var data;
-        if (!text.trim()) data = {}; // an empty map file means "no files yet"
-        else {
-          try { data = JSON.parse(text); } catch (e) { var pe = new Error("invalid"); pe.kind = "invalid"; throw pe; }
+        var data = {}; // an empty map file means "no files yet"
+        if (text.trim()) {
+          try { data = JSON.parse(text); } catch (e) { throw problem("invalid"); }
         }
-        if (!SL.isValidMap(data)) { var ve = new Error("invalid"); ve.kind = "invalid"; throw ve; }
-        var file = SL.lookupFile(data, fileId);
-        if (!file) {
-          renderMessage(
-            Object.keys(data).length
-              ? "File not found. Check the file ID in the link."
-              : "File map " + mapNumber + " contains no files.",
-            "error"
-          );
-          return;
-        }
-        renderFile(file);
+        if (!SL.isValidMap(data)) throw problem("invalid");
+        var file = SL.lookupFile(data, request.id);
+        if (file) renderFile(file);
+        else renderProblem(Object.keys(data).length
+          ? "File not found. Check the file ID in the link."
+          : "File map " + request.map + " contains no files.");
       })
       .catch(function (err) {
-        if (err.kind === "missing") renderMessage("File map " + mapNumber + " does not exist.", "error");
-        else if (err.kind === "invalid") renderMessage("File map " + mapNumber + " is not valid and cannot be read.", "error");
-        else renderMessage("Could not load file information. Check your connection and try again.", "error", retry);
+        if (err.kind === "missing") renderProblem("File map " + request.map + " does not exist.");
+        else if (err.kind === "invalid") renderProblem("File map " + request.map + " is not valid and cannot be read.");
+        else renderProblem("Could not load file information. Check your connection and try again.", function () { start(); });
       })
       .then(function () { if (timer) clearTimeout(timer); });
   }
 
-  var params = new URLSearchParams(window.location.search);
-  var hasParams = Array.from(params.keys()).length > 0;
-  if (hasParams) setNoindex();
-
-  var mapKey = Array.from(params.keys()).filter(function (k) { return /^\d+$/.test(k); })[0];
-  var mapNumber = mapKey || "1";
-  var hasOverride = SL.CONFIG.queryKeys.some(function (k) { return params.has(k); });
-
-  if (hasOverride) {
-    var parsed = fromQueryOverride(params);
-    if (parsed.bad.length) renderMessage("This link is damaged: its encoded data could not be read.", "error");
-    else renderFile(parsed.file);
-  } else if (!params.get("id")) {
-    renderMessage("No file ID provided. Open a complete Secure Link to see file details.", "status");
-  } else if (!/^\d{1,3}$/.test(mapNumber)) {
-    renderMessage("File map " + mapNumber + " does not exist.", "error");
-  } else {
-    renderMessage("Loading file information…", "status");
-    setBusy(true);
-    loadFromMap(mapNumber, params.get("id"));
+  function start() {
+    var request = SL.resolveRequest(new URLSearchParams(window.location.search));
+    if (request.kind === "none") return showEmpty();
+    if (request.kind === "invalid") {
+      return renderProblem(request.reason === "map"
+        ? "That file map does not exist."
+        : "This link is damaged: its data could not be read. Ask for a new link.");
+    }
+    if (request.kind === "inline") return renderFile(request.file);
+    showLoading();
+    loadMap(request);
   }
+
+  start();
 })();

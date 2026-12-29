@@ -1,80 +1,95 @@
 ---
 permalink: /tool.html
-meta_title: Download Page Generator | Secure Links
-meta_description: Generate encoded Secure Links download page URLs for GitHub Pages and the custom domain deployment.
-meta_robots: noindex,nofollow,noarchive
+meta_title: Link Generator | Secure Links
+meta_description: Create a Secure Links download page address for a file.
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-icons="{{ '/icons.svg' | relative_url }}">
 <head>
   {% include head-meta.html %}
-  <link rel="stylesheet" href="{{ '/styles.css' | relative_url }}">
 </head>
-<body class="tool">
+<body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
+  {% include header.html %}
+
   <main id="main-content" tabindex="-1">
-    <h1>Download Page Generator</h1>
-    <p class="subtitle">Enter file details and at least one download source.</p>
+    <h1>Link generator</h1>
+    <p class="lead">Enter the file details and paste your download addresses. The link and preview update as you type.</p>
 
     <form id="generateForm" autocomplete="off" novalidate data-site-root="{{ '/' | relative_url }}">
-      <div class="field">
-        <label for="name">File name</label>
-        <input id="name" type="text" required placeholder="e.g. Movie Example.mp4" aria-describedby="name-error">
-        <p id="name-error" class="field-error" hidden></p>
-      </div>
-      <div class="field">
-        <label for="size">File size</label>
-        <input id="size" type="text" required placeholder="e.g. 1.2 GB" aria-describedby="size-error">
-        <p id="size-error" class="field-error" hidden></p>
-      </div>
-      <div class="field">
-        <label for="desc">Description</label>
-        <input id="desc" type="text" required placeholder="Short description (1080p, BluRay, etc.)" aria-describedby="desc-error">
-        <p id="desc-error" class="field-error" hidden></p>
-      </div>
-      <div class="field">
-        <label for="mg">Mega link <span class="optional">(optional)</span></label>
-        <input id="mg" type="text" placeholder="https://mega.nz/file/ID#KEY" aria-describedby="mg-error">
-        <p id="mg-error" class="field-error" hidden></p>
-      </div>
-      <div class="field">
-        <label for="gd">Google Drive link or ID <span class="optional">(optional)</span></label>
-        <input id="gd" type="text" placeholder="https://drive.google.com/file/d/ID/view" aria-describedby="gd-error">
-        <p id="gd-error" class="field-error" hidden></p>
-      </div>
-      <div class="field">
-        <label for="tg">Telegram start value <span class="optional">(optional)</span></label>
-        <input id="tg" type="text" placeholder="Start value or bot link" aria-describedby="tg-error">
-        <p id="tg-error" class="field-error" hidden></p>
-      </div>
-      <p id="form-error" class="field-error" role="alert" hidden></p>
+      <fieldset class="card">
+        <legend>File details</legend>
+        <div class="field">
+          <label for="name">File name <span class="required">Required</span></label>
+          <input id="name" type="text" placeholder="Movie Example.mp4" required aria-required="true" aria-describedby="name-error">
+          <p id="name-error" class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="size">File size <span class="required">Required</span></label>
+          <input id="size" type="text" placeholder="1.2 GB" required aria-required="true" aria-describedby="size-hint size-error">
+          <p id="size-hint" class="hint">A number and a unit: B, KB, MB, GB or TB.</p>
+          <p id="size-error" class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="desc">Description <span class="required">Required</span></label>
+          <input id="desc" type="text" placeholder="1080p, BluRay" required aria-required="true" aria-describedby="desc-error">
+          <p id="desc-error" class="field-error" hidden></p>
+        </div>
+      </fieldset>
 
-      <div class="controls">
-        <button type="submit" class="btn btn-primary">Generate link</button>
-        <button type="button" id="clearBtn" class="btn">Clear</button>
+      <fieldset class="card">
+        <legend>Download URLs</legend>
+        <p class="hint">Paste each place the file can be downloaded from. Mega, Google Drive and Telegram are recognised automatically. Any other https:// address works too.</p>
+        <div id="sources" class="sources"></div>
+        <p id="sources-error" class="field-error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" id="addBtn" class="btn">{% include icon.html name="plus" %}<span>Add another download URL</span></button>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" id="resetBtn" class="btn">{% include icon.html name="rotate-left" %}<span>Reset</span></button>
       </div>
     </form>
 
-    <section id="outputSection" aria-labelledby="generated-link-heading" hidden>
-      <h2 id="generated-link-heading">Generated link</h2>
-      <textarea id="output" readonly rows="4" aria-label="Generated link"></textarea>
-      <div class="output-actions">
-        <button id="copyBtn" type="button" class="btn">Copy</button>
-        <a id="openBtn" class="btn" target="_blank" rel="noopener noreferrer">Open</a>
+    <section class="card result" aria-labelledby="result-heading">
+      <h2 id="result-heading" class="section-title">Your link</h2>
+      <label for="output" class="sr-only">Generated link</label>
+      <textarea id="output" readonly rows="3" placeholder="The link appears here when the form is complete."></textarea>
+      <div class="actions">
+        <button id="copyBtn" type="button" class="btn btn-primary" disabled>{% include icon.html name="copy" %}<span>Copy link</span></button>
+        <a id="openBtn" class="btn" target="_blank" rel="noopener noreferrer" aria-disabled="true">{% include icon.html name="arrow-up-right-from-square" %}<span>Open link</span></a>
       </div>
-      <p id="copyStatus" class="small" role="status"></p>
-      <p class="small">Values are Base64 encoded, which is not encryption. Anyone with the link can decode its contents.</p>
+      <p id="status" class="small" role="status"></p>
+      <div id="preview" hidden>
+        <h3 class="section-title">Download buttons preview</h3>
+        <div id="previewButtons"></div>
+      </div>
+      <p class="small">{% include icon.html name="circle-info" %} Everything in the link can be read by anyone who has it. Do not include private information.</p>
     </section>
 
-    {% include comments.html %}
-
-    <footer>
-      <p>Default website: <a href="https://sl.itisuniqueofficial.com" target="_blank" rel="noopener noreferrer">sl.itisuniqueofficial.com</a></p>
-    </footer>
+    <template id="sourceTemplate">
+      <div class="source">
+        <div class="field">
+          <label>Download URL</label>
+          <input type="text" class="source-url" inputmode="url" placeholder="https://" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label>Provider name <span class="optional">Optional</span></label>
+          <input type="text" class="source-label" maxlength="40" spellcheck="false">
+        </div>
+        <button type="button" class="btn source-remove">{% include icon.html name="trash-can" %}<span>Remove</span></button>
+        <p class="field-error source-error" hidden></p>
+      </div>
+    </template>
   </main>
 
+  <footer>
+    <p>Secure Links by <a href="https://www.itisuniqueofficial.com" target="_blank" rel="noopener noreferrer">It Is Unique Official</a></p>
+  </footer>
+
   <script src="{{ '/lib.js' | relative_url }}" defer></script>
+  <script src="{{ '/ui.js' | relative_url }}" defer></script>
   <script src="{{ '/tool.js' | relative_url }}" defer></script>
-  <script src="{{ '/comments.js' | relative_url }}" defer></script>
 </body>
 </html>
