@@ -1,36 +1,46 @@
+{%- assign meta_title = page.meta_title | default: site.title -%}
+{%- assign meta_description = page.meta_description | default: site.description -%}
+{%- assign meta_url = page.meta_canonical | default: page.url | absolute_url -%}
+{%- assign meta_image = page.meta_image | default: '/social-preview.png' | absolute_url -%}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ page.meta_title | default: site.title }}</title>
-<meta name="description" content="{{ page.meta_description | default: site.description }}">
+<title>{{ meta_title }}</title>
+<meta name="description" content="{{ meta_description | escape }}">
 <meta name="author" content="It Is Unique Official">
 <meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
 <meta name="robots" content="{{ page.meta_robots | default: 'index,follow,max-image-preview:large' }}">
-<link rel="canonical" href="{{ page.meta_canonical | default: page.url | absolute_url }}">
+<link rel="canonical" href="{{ meta_url }}">
+<link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="48x48">
+<link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="{{ page.meta_title | default: site.title }}">
-<meta property="og:description" content="{{ page.meta_description | default: site.description }}">
-<meta property="og:url" content="{{ page.meta_canonical | default: page.url | absolute_url }}">
+<meta property="og:title" content="{{ meta_title | escape }}">
+<meta property="og:description" content="{{ meta_description | escape }}">
+<meta property="og:url" content="{{ meta_url }}">
 <meta property="og:site_name" content="Secure Links">
-<meta property="og:image" content="{{ page.meta_image | default: '/social-preview.svg' | absolute_url }}">
-<meta property="og:image:alt" content="{{ page.meta_image_alt | default: 'Secure Links by It Is Unique Official' }}">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="{{ page.meta_title | default: site.title }}">
-<meta name="twitter:description" content="{{ page.meta_description | default: site.description }}">
-<meta name="twitter:image" content="{{ page.meta_image | default: '/social-preview.svg' | absolute_url }}">
-{% if page.meta_schema == 'website' %}
+<meta property="og:image" content="{{ meta_image }}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="{{ page.meta_image_alt | default: 'Secure Links by It Is Unique Official' | escape }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ meta_title | escape }}">
+<meta name="twitter:description" content="{{ meta_description | escape }}">
+<meta name="twitter:image" content="{{ meta_image }}">
+{%- if page.meta_schema == 'website' %}
 <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Secure Links",
-    "url": "{{ page.meta_canonical | default: page.url | absolute_url }}",
-    "description": "{{ page.meta_description | default: site.description }}",
-    "publisher": {
-      "@type": "Organization",
-      "name": "It Is Unique Official",
-      "url": "https://www.itisuniqueofficial.com"
-    }
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Secure Links",
+  "url": {{ meta_url | jsonify }},
+  "description": {{ meta_description | jsonify }},
+  "publisher": {
+    "@type": "Organization",
+    "name": "It Is Unique Official",
+    "url": "https://www.itisuniqueofficial.com"
   }
+}
 </script>
-{% endif %}
+{%- endif %}

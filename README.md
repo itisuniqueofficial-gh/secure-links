@@ -17,7 +17,9 @@ Live site:
 
 - `index.html` renders file information
 - `tool.html` provides the link generator tool
-- `script.js` and `tool.js` handle frontend logic
+- `lib.js` holds shared Base64 and provider validation; `script.js` (viewer), `tool.js` (generator) and `comments.js` (lazy Giscus) are page logic
+- `styles.css` is the single stylesheet
+- `tests/` contains unit tests (`npm test`) and post-build site checks
 - `map-1.json` and `map-2.json` store file metadata
 - `_includes/` contains shared Jekyll fragments
 - `_config.yml` configures the Pages site
@@ -44,6 +46,14 @@ url: "https://sl.itisuniqueofficial.com"
 ```
 
 If the domain changes, update both `_config.yml` and `CNAME`.
+
+## Behavior notes
+
+- Map files are fetched with normal HTTP caching (GitHub Pages: `max-age=600` plus ETag), so metadata edits appear within about ten minutes.
+- `?2&id=...` selects `map-2.json`. An empty or missing map shows a clear message.
+- Provider values are validated before links are built (Mega `ID#KEY`, Google Drive file ID, Telegram start value); invalid values are reported, never linked.
+- Base64 in generated URLs is encoding, not encryption.
+- Deployment: `.github/workflows/pages-validation.yml` runs tests, builds with Jekyll, checks the output, then deploys via GitHub Actions. Pages source must be set to "GitHub Actions".
 
 ## Data Format
 

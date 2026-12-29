@@ -1,7 +1,15 @@
 title: Secure Links - It Is Unique Official
-description: Generate and decode file information easily with this simple and responsive tool.
+description: View file details and access available download links on Secure Links by It Is Unique Official.
 baseurl: ""
 url: "https://sl.itisuniqueofficial.com"
 lang: en
 markdown: kramdown
 plugins: []
+exclude:
+  - tests
+  - package.json
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - LICENSE
+  - social-preview.svg

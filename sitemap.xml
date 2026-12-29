@@ -6,7 +6,4 @@ layout: null
   <url>
     <loc>{{ '/' | absolute_url }}</loc>
   </url>
-  <url>
-    <loc>{{ '/tool.html' | absolute_url }}</loc>
-  </url>
 </urlset>
