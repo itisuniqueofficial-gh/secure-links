@@ -1,0 +1,10 @@
+<footer class="site-footer">
+  <nav aria-label="Legal and information">
+    <ul>
+      {%- for item in site.data.legal %}
+      <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{% include icon.html name=item.icon %}<span>{{ item.title | escape }}</span></a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
+  <p>&copy; {{ 'now' | date: '%Y' }} {{ site.owner }}</p>
+</footer>

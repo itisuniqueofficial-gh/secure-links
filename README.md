@@ -61,6 +61,12 @@ New links are self-contained and encrypted:
 
 Download buttons show provider names ("Download from MEGA", "Custom Download 1"), never the address. Custom destinations must be public `https://` URLs and are stored exactly as entered.
 
+## Legal pages
+
+Privacy Policy, Terms & Conditions, Disclaimer, Acceptable Use Policy, Copyright Policy and Contact are Markdown files in the repository root (`layout: legal`). Owner name, contact email, governing law and the last-updated date live in `_config.yml`; the footer and related-page lists come from `_data/legal.yml`. These pages are indexable (`index, follow`, canonical, sitemap); the viewer, generator and 404 page stay `noindex, nofollow`.
+
+The texts describe how the site works today (static hosting, client-side encryption, Google Analytics on the viewer page only, Cloudflare in front of GitHub Pages). They are operational disclosures, not legal advice: have them reviewed by a qualified lawyer (including against India's Digital Personal Data Protection Act, 2023 and its rules) and update them whenever the site's data practices change.
+
 ## Behavior notes
 
 - Maps are fetched with normal HTTP caching (GitHub Pages: `max-age=600` plus ETag), so edits appear within about ten minutes. Map entries may also contain `"links": [{"label": "...", "url": "https://..."}]`.

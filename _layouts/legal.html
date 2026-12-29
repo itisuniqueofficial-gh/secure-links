@@ -1,0 +1,32 @@
+---
+---
+<!DOCTYPE html>
+<html lang="en" data-icons="{{ '/icons.svg' | relative_url }}">
+<head>
+  {% include head-meta.html %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  {% include header.html %}
+
+  <main id="main-content" tabindex="-1">
+    <article class="legal">
+      <a class="back-link" href="{{ '/' | relative_url }}">{% include icon.html name="arrow-left" %}<span>Back to Secure Links</span></a>
+      <h1>{{ page.title }}</h1>
+      <p class="meta">Last updated: <time datetime="{{ site.legal_updated | date: '%Y-%m-%d' }}">{{ site.legal_updated | date: '%-d %B %Y' }}</time></p>
+      {{ content }}
+    </article>
+
+    <nav class="related" aria-labelledby="related-heading">
+      <h2 id="related-heading">Related pages</h2>
+      <ul>
+        {%- for item in site.data.legal %}{% unless page.url == item.url %}
+        <li><a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a></li>
+        {%- endunless %}{% endfor %}
+      </ul>
+    </nav>
+  </main>
+
+  {% include footer.html %}
+</body>
+</html>

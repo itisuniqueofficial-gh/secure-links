@@ -26,16 +26,9 @@ meta_description: View file details and download links shared through Secure Lin
     <div id="output" aria-live="polite" aria-busy="true">
       <noscript><div class="notice notice-error" role="alert">{% include icon.html name="circle-exclamation" %}<p>JavaScript is required to display file information.</p></div></noscript>
     </div>
-    <p class="note-text">
-      {% include icon.html name="circle-info" %}
-      If a download link does not work, try another provider or
-      <a href="https://www.itisuniqueofficial.com/p/contact.html" target="_blank" rel="noopener noreferrer">report the problem</a>.
-    </p>
   </main>
 
-  <footer>
-    <p>&copy; {{ 'now' | date: '%Y' }} It Is Unique Official. All rights reserved.</p>
-  </footer>
+  {% include footer.html %}
 
   <script src="{{ '/lib.js' | relative_url }}" defer></script>
   <script src="{{ '/ui.js' | relative_url }}" defer></script>

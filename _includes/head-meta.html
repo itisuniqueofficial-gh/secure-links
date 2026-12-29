@@ -1,11 +1,16 @@
 {%- assign meta_title = page.meta_title | default: site.title -%}
 {%- assign meta_description = page.meta_description | default: site.description -%}
 {%- assign meta_image = '/social-preview.png' | absolute_url -%}
+{%- assign meta_robots = page.meta_robots | default: 'noindex, nofollow' -%}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ meta_title }}</title>
 <meta name="description" content="{{ meta_description | escape }}">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="{{ meta_robots }}">
+{%- unless meta_robots contains 'noindex' %}
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+{%- endunless %}
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
