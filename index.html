@@ -4,7 +4,7 @@ meta_title: Secure Links | It Is Unique Official
 meta_description: View file details and download links shared through Secure Links.
 ---
 <!DOCTYPE html>
-<html lang="en" data-icons="{{ '/icons.svg' | relative_url }}" data-tool="{{ '/tool.html' | relative_url }}">
+<html lang="en" data-icons="{{ '/icons.svg' | relative_url }}?v={{ site.time | date: '%s' }}" data-tool="{{ '/tool.html' | relative_url }}">
 <head>
   {% include head-meta.html %}
   <!-- Google tag (gtag.js) -->
@@ -30,8 +30,8 @@ meta_description: View file details and download links shared through Secure Lin
 
   {% include footer.html %}
 
-  <script src="{{ '/lib.js' | relative_url }}" defer></script>
-  <script src="{{ '/ui.js' | relative_url }}" defer></script>
-  <script src="{{ '/script.js' | relative_url }}" defer></script>
+  <script src="{{ '/lib.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+  <script src="{{ '/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+  <script src="{{ '/script.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 </body>
 </html>

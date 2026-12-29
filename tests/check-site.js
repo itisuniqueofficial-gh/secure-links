@@ -10,11 +10,12 @@ const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const fail = (m) => errors.push(m);
 const NOINDEX = '<meta name="robots" content="noindex, nofollow">';
 const INDEX = '<meta name="robots" content="index, follow">';
+const ASSET_VERSION = /\?v=\d+/;
 const LEGAL = ["privacy-policy", "terms-and-conditions", "disclaimer", "acceptable-use-policy", "copyright-policy", "contact"].map((n) => n + ".html");
 const APP = ["index.html", "tool.html", "404.html"];
 
 for (const f of ["index.html", "tool.html", "404.html", "styles.css", "lib.js", "ui.js", "script.js", "tool.js",
-  "icons.svg", ...LEGAL, "sitemap.xml", "map-1.json", "map-2.json", "robots.txt", "favicon.svg", "favicon.ico",
+  "icons.svg", "_headers", ...LEGAL, "sitemap.xml", "map-1.json", "map-2.json", "robots.txt", "favicon.svg", "favicon.ico",
   "apple-touch-icon.png", "social-preview.png", "CNAME"]) {
   if (!exists(f)) fail(`missing ${f}`);
 }
@@ -50,6 +51,9 @@ for (const page of [...APP, ...LEGAL]) {
   if (t && titles.has(t[1])) fail(`${page}: duplicate title`);
   if (d) descriptions.add(d[1]);
   if (t) titles.add(t[1]);
+  for (const m of html.matchAll(/(?:<script[^>]+src|<link[^>]+rel="stylesheet"[^>]+href)="(\/[^"]+)"/g)) {
+    if (!ASSET_VERSION.test(m[1])) fail(`${page}: asset ${m[1]} is not versioned (needed for immutable caching)`);
+  }
   if (/cdnjs|fontawesome\.com\/releases/.test(html)) fail(`${page}: external Font Awesome`);
   if (/\sstyle="/.test(html)) fail(`${page}: inline style attribute`);
   if (legal) {

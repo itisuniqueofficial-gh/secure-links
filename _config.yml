@@ -5,6 +5,8 @@ url: "https://sl.itisuniqueofficial.com"
 lang: en
 markdown: kramdown
 plugins: []
+include:
+  - _headers
 exclude:
   - .serena
   - tests

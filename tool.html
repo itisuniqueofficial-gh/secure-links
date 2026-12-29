@@ -4,7 +4,7 @@ meta_title: Link Generator | Secure Links
 meta_description: Create a Secure Links download page address for a file.
 ---
 <!DOCTYPE html>
-<html lang="en" data-icons="{{ '/icons.svg' | relative_url }}">
+<html lang="en" data-icons="{{ '/icons.svg' | relative_url }}?v={{ site.time | date: '%s' }}">
 <head>
   {% include head-meta.html %}
 </head>
@@ -106,8 +106,8 @@ meta_description: Create a Secure Links download page address for a file.
 
   {% include footer.html %}
 
-  <script src="{{ '/lib.js' | relative_url }}" defer></script>
-  <script src="{{ '/ui.js' | relative_url }}" defer></script>
-  <script src="{{ '/tool.js' | relative_url }}" defer></script>
+  <script src="{{ '/lib.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+  <script src="{{ '/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+  <script src="{{ '/tool.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 </body>
 </html>
