@@ -14,24 +14,36 @@
     telegramBot: "reportcloudstorage_bot",
     // Base64 query keys accepted by the viewer, in generator output order.
     queryKeys: ["name", "size", "desc", "mg", "gd", "tg"],
-    // Current generator output uses plain parameters plus "v=2". Older links
-    // carry Base64 values without "v" and are still decoded.
-    urlVersion: "2",
+    // Legacy link formats that are still decoded: plain parameters with "v=2",
+    // and Base64 values without "v".
+    legacyPlainVersion: "2",
     maxName: 200,
     maxDesc: 500,
     maxLabel: 40,
     maxLinks: 25, // custom download URLs per file
     maxUrlLength: 2048,
     maxGeneratedLength: 8000, // keeps shareable links within what chat apps and servers accept
+    maxToken: 12000, // characters in the ?d= token
+    maxPlain: 65536, // bytes of serialized data, before and after decompression
   };
 
   // ---- Base64 (UTF-8 safe, standard and URL-safe alphabets) ----
 
-  function b64encode(str) {
-    var bytes = new TextEncoder().encode(String(str));
+  /** Binary <-> URL-safe Base64 without padding. b64urlToBytes returns null for invalid input. */
+  function bytesToB64url(bytes) {
     var bin = "";
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function b64urlToBytes(value) {
+    if (typeof value !== "string" || !/^[A-Za-z0-9_-]*$/.test(value) || value.length % 4 === 1) return null;
+    var s = value.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
   }
 
   /** Returns the decoded string, or null when the value is not valid Base64/UTF-8. */
@@ -124,7 +136,7 @@
 
   var PROVIDERS = {
     mg: {
-      label: "Mega",
+      label: "MEGA",
       icon: "cloud-arrow-down",
       parse: parseMega,
       url: function (v) {
@@ -153,7 +165,7 @@
   // ---- Custom download URLs ----
 
   var KNOWN_HOSTS = [
-    [/(^|\.)mega\.(nz|io)$/, "Mega", "cloud-arrow-down"],
+    [/(^|\.)mega\.(nz|io)$/, "MEGA", "cloud-arrow-down"],
     [/^(drive|docs)\.google\.com$/, "Google Drive", "google-drive"],
     [/^(t|telegram)\.me$/, "Telegram", "telegram"],
     [/(^|\.)dropbox\.com$/, "Dropbox", "download"],
@@ -164,13 +176,13 @@
     [/^(www\.)?github\.com$/, "GitHub", "download"],
   ];
 
-  /** Provider name and icon for a hostname; unknown hosts use the hostname itself. */
+  /** Provider name and icon for a hostname; label is "" for hosts that are not recognised. */
   function guessProvider(hostname) {
     var h = String(hostname || "").toLowerCase();
     for (var i = 0; i < KNOWN_HOSTS.length; i++) {
       if (KNOWN_HOSTS[i][0].test(h)) return { label: KNOWN_HOSTS[i][1], icon: KNOWN_HOSTS[i][2] };
     }
-    return { label: h.replace(/^www\./, "").slice(0, CONFIG.maxLabel), icon: "download" };
+    return { label: "", icon: "download" }; // unknown hosts get a numbered generic name, never the address
   }
 
   /**
@@ -216,7 +228,7 @@
     }
     var check = checkCustomUrl(v);
     if (check.error) return check;
-    var known = { "Mega": ["mg", parseMega], "Google Drive": ["gd", parseDrive], "Telegram": ["tg", parseTelegram] }[check.provider.label];
+    var known = { "MEGA": ["mg", parseMega], "Google Drive": ["gd", parseDrive], "Telegram": ["tg", parseTelegram] }[check.provider.label];
     var value = known && known[1](v);
     if (value) {
       p = PROVIDERS[known[0]];
@@ -225,10 +237,16 @@
     return { type: "custom", url: check.url, label: check.provider.label, icon: check.provider.icon, href: check.url };
   }
 
+  /** True for text that looks like a web address; such text is never used as a button label. */
+  function looksLikeUrl(text) {
+    return /:\/\/|^www\.|\.[a-z]{2,}\/\S/i.test(text);
+  }
+
   /**
    * Validates the provider fields of a file record.
-   * Returns { links: [{key,label,href}], invalid: [label] }; nothing is
-   * fabricated: invalid values are reported, never turned into links.
+   * Returns { links: [{key,label,text,icon,href}], invalid: [label] }.
+   * "text" is the visible button caption; the destination URL is never shown.
+   * Nothing is fabricated: invalid values are reported, never turned into links.
    */
   function buildLinks(file) {
     var links = [];
@@ -238,15 +256,22 @@
       if (raw == null || raw === "") return;
       var p = PROVIDERS[key];
       var value = typeof raw === "string" ? p.parse(raw) : null;
-      if (value) links.push({ key: key, label: p.label, icon: p.icon, href: p.url(value) });
+      if (value) links.push({ key: key, label: p.label, text: "Download from " + p.label, icon: p.icon, href: p.url(value) });
       else invalid.push(p.label);
     });
     var custom = Array.isArray(file.links) ? file.links.slice(0, CONFIG.maxLinks) : [];
+    var unnamed = 0;
     custom.forEach(function (item) {
       var c = item && typeof item === "object" ? checkCustomUrl(item.url) : { error: "invalid" };
-      var label = cleanText(item && item.label).slice(0, CONFIG.maxLabel);
-      if (c.error) invalid.push(label || "Custom");
-      else links.push({ key: "custom", label: label || c.provider.label, icon: c.provider.icon, href: c.url });
+      var typed = cleanText(item && item.label).slice(0, CONFIG.maxLabel);
+      if (looksLikeUrl(typed)) typed = "";
+      var label = typed || (c.provider && c.provider.label);
+      var fallback = label ? "" : "Custom Download " + ++unnamed;
+      if (c.error) {
+        invalid.push(label || fallback);
+        return;
+      }
+      links.push({ key: "custom", label: label || fallback, text: label ? "Download from " + label : fallback, icon: c.provider.icon, href: c.url });
     });
     return { links: links, invalid: invalid };
   }
@@ -268,43 +293,210 @@
     return m[1] + " " + unit;
   }
 
-  // ---- Link URLs ----
+  // ---- Encrypted links ----
+  // Format: <base>/?d=TOKEN#k=KEY
+  //   TOKEN = base64url( version(1) | nonce(12) | AES-256-GCM ciphertext+tag )
+  //   version 1: payload is deflate-raw compressed JSON; version 2: uncompressed JSON
+  //   (used only when the browser has no CompressionStream).
+  //   The version byte is authenticated as additional data.
+  //   KEY   = base64url( 32 random bytes ), unique per link, kept in the fragment
+  //   so it is not sent to the server in the HTTP request.
+  // Anyone holding the complete link can read it: this hides the data from the
+  // query string, server logs and casual inspection. It is not access control.
 
-  /** Builds a shareable viewer URL from validated canonical field values. */
-  function buildFileUrl(baseUrl, file) {
-    var params = new URLSearchParams();
-    params.set("v", CONFIG.urlVersion);
-    CONFIG.queryKeys.forEach(function (key) {
-      if (file[key]) params.set(key, file[key]);
+  var V_COMPRESSED = 1;
+  var V_PLAIN = 2;
+  var NONCE_BYTES = 12;
+  var KEY_BYTES = 32;
+
+  function fail(kind) {
+    var e = new Error(kind);
+    e.kind = kind; // "unsupported" | "toolarge" | "invalid"
+    return e;
+  }
+
+  function getSubtle() {
+    var c = typeof crypto !== "undefined" ? crypto : null;
+    if (!c || !c.subtle || !c.getRandomValues) throw fail("unsupported");
+    return c;
+  }
+
+  /** Short property names keep the plaintext small before compression. */
+  function packFile(file) {
+    var o = {};
+    [["n", "name"], ["s", "size"], ["d", "desc"], ["m", "mg"], ["g", "gd"], ["t", "tg"]].forEach(function (pair) {
+      if (file[pair[1]]) o[pair[0]] = file[pair[1]];
     });
-    (file.links || []).forEach(function (item, i) {
-      params.set("u" + (i + 1), item.url);
-      if (item.label) params.set("n" + (i + 1), item.label);
+    if (file.links && file.links.length) {
+      o.l = file.links.map(function (item) { return [item.url, item.label || ""]; });
+    }
+    return o;
+  }
+
+  /** Validates decrypted data field by field. Returns a file object or null. */
+  function unpackFile(o) {
+    if (o === null || typeof o !== "object" || Array.isArray(o)) return null;
+    var file = {};
+    var texts = [["n", "name", CONFIG.maxName], ["s", "size", 40], ["d", "desc", CONFIG.maxDesc], ["m", "mg", 200], ["g", "gd", 200], ["t", "tg", 200]];
+    for (var i = 0; i < texts.length; i++) {
+      var v = o[texts[i][0]];
+      if (v === undefined) continue;
+      if (typeof v !== "string" || v.length > texts[i][2]) return null;
+      if (v) file[texts[i][1]] = texts[i][1] === "name" || texts[i][1] === "size" || texts[i][1] === "desc" ? cleanText(v) : v;
+    }
+    if (o.l !== undefined) {
+      if (!Array.isArray(o.l) || o.l.length > CONFIG.maxLinks) return null;
+      file.links = [];
+      for (var j = 0; j < o.l.length; j++) {
+        var item = o.l[j];
+        if (!Array.isArray(item) || typeof item[0] !== "string" || item[0].length > CONFIG.maxUrlLength ||
+            typeof item[1] !== "string" || item[1].length > CONFIG.maxLabel) return null;
+        file.links.push({ url: item[0], label: item[1] });
+      }
+    }
+    return file;
+  }
+
+  /** Runs bytes through a (De)CompressionStream, refusing output beyond `limit` bytes. */
+  function runStream(bytes, stream, limit) {
+    var reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+    var chunks = [];
+    var total = 0;
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) {
+          var out = new Uint8Array(total);
+          var pos = 0;
+          chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+          return out;
+        }
+        total += r.value.length;
+        if (total > limit) {
+          reader.cancel().catch(function () {});
+          throw fail("invalid");
+        }
+        chunks.push(r.value);
+        return pump();
+      });
+    }
+    return pump();
+  }
+
+  function importKey(c, keyBytes, usage) {
+    return c.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, [usage]);
+  }
+
+  /** Encrypts a validated file object. Resolves { token, key } (both URL-safe strings). */
+  function encryptFile(file) {
+    return Promise.resolve().then(function () {
+      var c = getSubtle();
+      var plain = new TextEncoder().encode(JSON.stringify(packFile(file)));
+      if (plain.length > CONFIG.maxPlain) throw fail("toolarge");
+      var compress = typeof CompressionStream === "function";
+      var version = compress ? V_COMPRESSED : V_PLAIN;
+      return (compress ? runStream(plain, new CompressionStream("deflate-raw"), CONFIG.maxPlain * 2) : Promise.resolve(plain)).then(function (payload) {
+        var keyBytes = c.getRandomValues(new Uint8Array(KEY_BYTES));
+        var nonce = c.getRandomValues(new Uint8Array(NONCE_BYTES));
+        return importKey(c, keyBytes, "encrypt").then(function (key) {
+          return c.subtle.encrypt({ name: "AES-GCM", iv: nonce, additionalData: new Uint8Array([version]), tagLength: 128 }, key, payload);
+        }).then(function (ct) {
+          var token = new Uint8Array(1 + NONCE_BYTES + ct.byteLength);
+          token[0] = version;
+          token.set(nonce, 1);
+          token.set(new Uint8Array(ct), 1 + NONCE_BYTES);
+          return { token: bytesToB64url(token), key: bytesToB64url(keyBytes) };
+        });
+      });
     });
-    return baseUrl + "?" + params.toString();
   }
 
   /**
-   * Interprets a viewer query string. Returns one of:
+   * Authenticates, decrypts, decompresses and validates a token.
+   * Rejects with an Error whose .kind is "unsupported" or "invalid"; nothing
+   * is returned unless the GCM tag verified and every field validated.
+   */
+  function decryptFile(tokenStr, keyStr) {
+    return Promise.resolve().then(function () {
+      var c = getSubtle();
+      if (typeof tokenStr !== "string" || tokenStr.length > CONFIG.maxToken) throw fail("invalid");
+      var token = b64urlToBytes(tokenStr);
+      var keyBytes = b64urlToBytes(keyStr);
+      if (!token || !keyBytes || keyBytes.length !== KEY_BYTES || token.length < 1 + NONCE_BYTES + 16) throw fail("invalid");
+      var version = token[0];
+      if (version !== V_COMPRESSED && version !== V_PLAIN) throw fail("invalid");
+      if (version === V_COMPRESSED && typeof DecompressionStream !== "function") throw fail("unsupported");
+      return importKey(c, keyBytes, "decrypt").then(function (key) {
+        return c.subtle.decrypt({ name: "AES-GCM", iv: token.slice(1, 1 + NONCE_BYTES), additionalData: new Uint8Array([version]), tagLength: 128 }, key, token.slice(1 + NONCE_BYTES));
+      }).catch(function () { throw fail("invalid"); }) // wrong key or modified data
+        .then(function (buf) {
+          var payload = new Uint8Array(buf);
+          return version === V_COMPRESSED ? runStream(payload, new DecompressionStream("deflate-raw"), CONFIG.maxPlain) : payload;
+        }).then(function (plain) {
+          if (plain.length > CONFIG.maxPlain) throw fail("invalid");
+          var data;
+          try { data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(plain)); } catch (e) { throw fail("invalid"); }
+          var file = unpackFile(data);
+          if (!file) throw fail("invalid");
+          return file;
+        }).catch(function (e) { throw e && e.kind ? e : fail("invalid"); });
+    });
+  }
+
+  /** Builds the shareable address: base + "?d=" + token + "#k=" + key. */
+  function buildEncryptedUrl(baseUrl, enc) {
+    return baseUrl + "?d=" + enc.token + "#k=" + enc.key;
+  }
+
+  /** Extracts the key from a location hash such as "#k=KEY". */
+  function keyFromHash(hash) {
+    var m = /^#k=([A-Za-z0-9_-]+)$/.exec(hash || "");
+    return m ? m[1] : null;
+  }
+
+  // ---- Short ID records (static maps) ----
+
+  /** Random opaque identifier (96 bits), e.g. for a new entry in map-N.json. */
+  function newRecordId() {
+    return bytesToB64url(getSubtle().getRandomValues(new Uint8Array(12)));
+  }
+
+  /** A map-N.json record for a validated file, with only the fields that are set. */
+  function toMapRecord(file) {
+    var r = {};
+    ["name", "size", "desc", "mg", "gd", "tg"].forEach(function (k) { if (file[k]) r[k] = file[k]; });
+    if (file.links && file.links.length) r.links = file.links.map(function (l) { return l.label ? { label: l.label, url: l.url } : { url: l.url }; });
+    return r;
+  }
+
+  /**
+   * Interprets a viewer address. Returns one of:
    *   { kind: "none" }
    *   { kind: "invalid", reason }
+   *   { kind: "encrypted", token, key }
    *   { kind: "map", map, id }
-   *   { kind: "inline", file }   (file fields are plain strings)
+   *   { kind: "inline", file }   (legacy plain or Base64 parameters)
    * Only the first occurrence of a repeated parameter is used.
    */
-  function resolveRequest(params) {
+  function resolveRequest(params, hash) {
+    if (params.has("d")) {
+      var key = keyFromHash(hash);
+      if (!key) return { kind: "invalid", reason: "key" };
+      var token = params.get("d");
+      if (!/^[A-Za-z0-9_-]{1,12000}$/.test(token)) return { kind: "invalid", reason: "token" };
+      return { kind: "encrypted", token: token, key: key };
+    }
     var hasInline = CONFIG.queryKeys.some(function (k) { return params.has(k); }) ||
       Array.from(params.keys()).some(function (k) { return /^u\d+$/.test(k); });
     if (hasInline) {
-      var plain = params.get("v") === CONFIG.urlVersion;
+      var plain = params.get("v") === CONFIG.legacyPlainVersion;
       var file = {};
       var bad = false;
-      CONFIG.queryKeys.forEach(function (key) {
-        if (!params.has(key)) return;
-        var raw = params.get(key);
+      CONFIG.queryKeys.forEach(function (k) {
+        if (!params.has(k)) return;
+        var raw = params.get(k);
         var value = plain ? raw : b64decode(raw);
         if (value === null) bad = true;
-        else file[key] = value;
+        else file[k] = value;
       });
       if (bad) return { kind: "invalid", reason: "encoding" };
       if (plain) {
@@ -340,7 +532,6 @@
   return {
     CONFIG: CONFIG,
     PROVIDERS: PROVIDERS,
-    b64encode: b64encode,
     b64decode: b64decode,
     parseMega: parseMega,
     parseDrive: parseDrive,
@@ -351,7 +542,13 @@
     buildLinks: buildLinks,
     cleanText: cleanText,
     normalizeSize: normalizeSize,
-    buildFileUrl: buildFileUrl,
+    encryptFile: encryptFile,
+    decryptFile: decryptFile,
+    buildEncryptedUrl: buildEncryptedUrl,
+    keyFromHash: keyFromHash,
+    newRecordId: newRecordId,
+    toMapRecord: toMapRecord,
+    looksLikeUrl: looksLikeUrl,
     resolveRequest: resolveRequest,
     isValidMap: isValidMap,
     lookupFile: lookupFile,

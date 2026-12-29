@@ -13,7 +13,8 @@ meta_description: View file details and download links shared through Secure Lin
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
-    gtag('config', 'G-8TBNP1ZHFJ');
+    // Never send the query string or #k= fragment (it holds the decryption key) to analytics.
+    gtag('config', 'G-8TBNP1ZHFJ', { page_location: location.origin + location.pathname, page_title: 'Secure Links' });
   </script>
 </head>
 <body>

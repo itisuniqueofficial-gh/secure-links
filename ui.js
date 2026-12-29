@@ -59,9 +59,9 @@
       a.href = l.href;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.setAttribute("aria-label", "Download from " + l.label + " (opens in a new tab)");
+      a.setAttribute("aria-label", l.text + " (opens in a new tab)");
       a.appendChild(icon(l.icon));
-      a.appendChild(el("span", l.label));
+      a.appendChild(el("span", l.text));
       a.appendChild(icon("arrow-up-right-from-square"));
       list.appendChild(a);
     });

@@ -46,21 +46,27 @@ url: "https://sl.itisuniqueofficial.com"
 
 If the domain changes, update both `_config.yml` and `CNAME`.
 
-## Link format
+## Link formats
 
-Generated links look like `/?v=2&name=...&size=...&desc=...&mg=ID%23KEY&gd=FILEID&tg=VALUE&u1=https%3A%2F%2F...&n1=Name`.
+New links are self-contained and encrypted:
 
-- `mg`, `gd`, `tg`: Mega (`ID#KEY`), Google Drive file ID, Telegram start value.
-- `u1`, `u2`, ...: custom https download URLs (up to 25), with optional provider names `n1`, `n2`, ...
-- Links without `v=2` (older Base64 links) and `?id=file1` / `?2&id=file1` map lookups keep working.
-- Custom URLs must be public `https://` addresses. They are stored exactly as entered.
+`https://<site>/?d=TOKEN#k=KEY`
+
+- Details (name, size, description, providers, custom URLs) are serialized to compact JSON, compressed (deflate-raw), and encrypted with AES-256-GCM through the Web Crypto API. `TOKEN` is `version | nonce | ciphertext+tag` in URL-safe Base64.
+- Every link gets its own random 256-bit key and 96-bit nonce. The key is in the `#k=` fragment, which browsers do not send to the server. Nothing readable appears in the query string.
+- Viewing authenticates the data before using it, caps decompressed size, and validates every field. Modified, truncated or wrongly keyed links are rejected with an error and show nothing.
+- **Limit:** anyone with the complete link can decrypt it and see the download addresses (the page itself uses them as button targets). This is not a password or access control, and hiding a URL in the page does not hide it from browser developer tools.
+- `https://<site>/?id=ID` links look up a record in `map-N.json`. A static site cannot create records by itself: the generator's "Short link with an ID" option makes a random ID and the entry to paste into `map-1.json` and commit. Map records are readable text in the public repository.
+- Older links keep working: Base64 parameters (`?name=...&size=...`), plain `?v=2&...` links, and `?id=file1` / `?2&id=file1`.
+
+Download buttons show provider names ("Download from MEGA", "Custom Download 1"), never the address. Custom destinations must be public `https://` URLs and are stored exactly as entered.
 
 ## Behavior notes
 
 - Maps are fetched with normal HTTP caching (GitHub Pages: `max-age=600` plus ETag), so edits appear within about ten minutes. Map entries may also contain `"links": [{"label": "...", "url": "https://..."}]`.
 - An empty or missing map shows a clear message.
+- Analytics (home page only) is configured to send the page path only, never the query string or `#k=` key.
 - Every page ships `<meta name="robots" content="noindex, nofollow">`. GitHub Pages cannot send an `X-Robots-Tag` header, so the meta tag is the only mechanism. `robots.txt` allows crawling so the directive can be read.
-- Base64 or plain parameters are encoding, not encryption.
 - Deployment: `.github/workflows/pages-validation.yml` runs tests, builds with Jekyll, checks the output, then deploys via GitHub Actions.
 
 ## Data Format

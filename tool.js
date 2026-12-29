@@ -12,6 +12,8 @@
   var copyBtn = document.getElementById("copyBtn");
   var openBtn = document.getElementById("openBtn");
   var status = document.getElementById("status");
+  var idBtn = document.getElementById("idBtn");
+  var idResult = document.getElementById("idResult");
   var preview = document.getElementById("preview");
   var previewButtons = document.getElementById("previewButtons");
   var template = document.getElementById("sourceTemplate");
@@ -20,9 +22,11 @@
   var FIELDS = ["name", "size", "desc"];
   var touched = new WeakSet();
   var rowCounter = 0;
-  var frame = 0;
+  var timer = 0;
+  var renderSeq = 0;
+  var lastSig = null;
+  var lastFile = null;
   var resetTimer;
-  var lastUrl = null;
 
   // ---- Validation of the three file fields ----
 
@@ -112,6 +116,7 @@
       result.rowErrors[i] = "";
       result.valid++;
       var typed = SL.cleanText(row.querySelector(".source-label").value).slice(0, SL.CONFIG.maxLabel);
+      if (SL.looksLikeUrl(typed)) { result.rowErrors[i] = "The provider name cannot be a web address."; result.valid--; return; }
       var renamed = row.dataset.manual && typed && typed !== c.label;
       if (c.type !== "custom" && !renamed && !slotTaken[c.type]) {
         slotTaken[c.type] = true;
@@ -131,8 +136,23 @@
     preview.hidden = !built.links.length;
   }
 
+  function clearOutput() {
+    lastSig = null;
+    lastFile = null;
+    output.value = "";
+    openBtn.removeAttribute("href");
+    openBtn.setAttribute("aria-disabled", "true");
+    copyBtn.disabled = true;
+    idBtn.disabled = true;
+    preview.hidden = true;
+    idResult.hidden = true;
+    status.textContent = anyFilled()
+      ? "Complete the highlighted fields to create the link."
+      : "Fill in the file details to see the link here.";
+  }
+
   function render() {
-    frame = 0;
+    timer = 0;
     var r = evaluate();
     var shown = rows();
 
@@ -150,40 +170,42 @@
     sourcesError.textContent = needSource && sourceTouched ? "Add at least one download URL." : "";
     sourcesError.hidden = !sourcesError.textContent;
 
-    var url = null;
-    if (!Object.keys(r.errors).length && !rowProblem && r.valid > 0) {
-      url = SL.buildFileUrl(baseUrl, r.file);
-      if (url.length > SL.CONFIG.maxGeneratedLength) {
-        sourcesError.textContent = "The link is too long. Remove some download URLs or shorten the text.";
-        sourcesError.hidden = false;
-        url = null;
-      }
+    if (Object.keys(r.errors).length || rowProblem || r.valid <= 0) {
+      renderSeq++;
+      return clearOutput();
     }
 
-    if (url === lastUrl && url !== null) return; // nothing changed: skip DOM work
-    lastUrl = url;
-
-    if (url) {
+    // The key is random per link, so only encrypt again when the data changed.
+    var sig = JSON.stringify(r.file);
+    if (sig === lastSig) return;
+    var seq = ++renderSeq;
+    SL.encryptFile(r.file).then(function (enc) {
+      if (seq !== renderSeq) return; // a newer edit superseded this one
+      var url = SL.buildEncryptedUrl(baseUrl, enc);
+      if (url.length > SL.CONFIG.maxGeneratedLength) throw Object.assign(new Error("long"), { kind: "toolarge" });
+      lastSig = sig;
+      lastFile = r.file;
       output.value = url;
       openBtn.href = url;
       openBtn.removeAttribute("aria-disabled");
       copyBtn.disabled = false;
+      idBtn.disabled = false;
+      idResult.hidden = true;
       status.textContent = "Link ready. Copy it, or open it to check the result.";
       showPreview(r.file);
-    } else {
-      output.value = "";
-      openBtn.removeAttribute("href");
-      openBtn.setAttribute("aria-disabled", "true");
-      copyBtn.disabled = true;
-      preview.hidden = true;
-      status.textContent = anyFilled()
-        ? "Complete the highlighted fields to create the link."
-        : "Fill in the file details to see the link here.";
-    }
+    }).catch(function (err) {
+      if (seq !== renderSeq) return;
+      clearOutput();
+      status.textContent = err && err.kind === "toolarge"
+        ? "The link would be too long. Remove some download URLs or shorten the text."
+        : err && err.kind === "unsupported"
+          ? "Creating links needs a secure (https) page and a current browser."
+          : "The link could not be created. Please try again.";
+    });
   }
 
   function schedule() {
-    if (!frame) frame = setTimeout(render, 30); // coalesces bursts of input events
+    if (!timer) timer = setTimeout(render, 30); // coalesces bursts of input events
   }
 
   function anyFilled() {
@@ -256,7 +278,7 @@
         renumber();
         next.querySelector(".source-url").focus();
       }
-      lastUrl = undefined;
+      lastSig = null;
       saveDraft();
       schedule();
     } else if (e.target.closest("#addBtn")) {
@@ -301,10 +323,34 @@
     sources.textContent = "";
     touched = new WeakSet();
     addRow();
-    lastUrl = undefined;
+    lastSig = null;
     saveDraft();
     render();
     field("name").focus();
+  });
+
+  // ---- Optional short ID record (static map entry; the site cannot save it by itself) ----
+
+  var idCopied = document.getElementById("idStatus");
+  idBtn.addEventListener("click", function () {
+    if (!lastFile) return;
+    var file = lastFile;
+    var mapPromise = fetch("map-1.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    mapPromise.then(function (map) {
+      var id;
+      do { id = SL.newRecordId(); } while (map && Object.prototype.hasOwnProperty.call(map, id)); // never reuse a published ID
+      var entry = JSON.stringify(id) + ": " + JSON.stringify(SL.toMapRecord(file), null, 2).replace(/\n/g, "\n  ");
+      document.getElementById("idSnippet").value = "  " + entry;
+      document.getElementById("idUrl").value = baseUrl + "?id=" + id;
+      idResult.hidden = false;
+    });
+  });
+  [["idCopySnippet", "idSnippet", "Entry copied."], ["idCopyUrl", "idUrl", "Short link copied."]].forEach(function (c) {
+    document.getElementById(c[0]).addEventListener("click", function () {
+      SLUI.copyText(document.getElementById(c[1]).value).then(function (ok) {
+        SLUI.flash(idCopied, ok ? c[2] : "Copy failed. Select the text and copy it manually.", 4000);
+      });
+    });
   });
 
   restoreDraft();

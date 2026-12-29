@@ -454,3 +454,29 @@ textarea {
     font-size: 18px;
   }
 }
+
+.advanced {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.advanced summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#idResult label {
+  margin-top: 12px;
+}
+
+code {
+  padding: 1px 4px;
+  font-size: 0.9em;
+  background: #eef0f3;
+  border-radius: 4px;
+  word-break: break-all;
+}

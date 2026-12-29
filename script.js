@@ -159,18 +159,32 @@
       .then(function () { if (timer) clearTimeout(timer); });
   }
 
+  var DAMAGED = "This link is damaged, has been changed, or is incomplete, so it cannot be opened safely. Ask for a new link.";
+
+  function openEncrypted(request) {
+    showLoading();
+    SL.decryptFile(request.token, request.key).then(renderFile, function (err) {
+      renderProblem(err && err.kind === "unsupported"
+        ? "This browser cannot open this link. Update your browser or try another one."
+        : DAMAGED);
+    });
+  }
+
   function start() {
-    var request = SL.resolveRequest(new URLSearchParams(window.location.search));
+    var request = SL.resolveRequest(new URLSearchParams(window.location.search), window.location.hash);
     if (request.kind === "none") return showEmpty();
     if (request.kind === "invalid") {
-      return renderProblem(request.reason === "map"
-        ? "That file map does not exist."
-        : "This link is damaged: its data could not be read. Ask for a new link.");
+      return renderProblem(request.reason === "map" ? "That file map does not exist."
+        : request.reason === "key" ? "This link is incomplete. Copy the whole address, including the part after the # sign."
+        : DAMAGED);
     }
+    if (request.kind === "encrypted") return openEncrypted(request);
     if (request.kind === "inline") return renderFile(request.file);
     showLoading();
     loadMap(request);
   }
 
   start();
+  // Pasting an address that differs only after "#" does not reload the page, so re-read it.
+  window.addEventListener("hashchange", start);
 })();
