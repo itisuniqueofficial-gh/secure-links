@@ -1,7 +1,7 @@
 ---
 layout: legal
 meta_robots: "index, follow"
-permalink: /copyright-policy.html
+permalink: /copyright-policy
 title: Copyright Policy
 meta_title: Copyright Policy | Secure Links
 meta_description: How Secure Links treats intellectual property, and how to submit a copyright complaint about a link or record.
@@ -14,7 +14,7 @@ Secure Links does not host, store or distribute the files that its links point t
 
 ## Responsibility of link creators
 
-If you create a link you must own the rights to the content or have permission or another legal basis to share it. Do not use Secure Links to share material that infringes someone else's copyright, trademark or other rights. See the <a href="{{ '/acceptable-use-policy.html' | relative_url }}">Acceptable Use Policy</a>.
+If you create a link you must own the rights to the content or have permission or another legal basis to share it. Do not use Secure Links to share material that infringes someone else's copyright, trademark or other rights. See the <a href="{{ '/acceptable-use-policy' | relative_url }}">Acceptable Use Policy</a>.
 
 ## Submitting a complaint
 

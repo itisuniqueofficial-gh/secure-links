@@ -1,6 +1,6 @@
 # Secure Links
 
-Secure Links is a GitHub Pages site for viewing file details and accessing available download links for It Is Unique Official.
+Secure Links is a static website, hosted on Cloudflare Pages, for viewing file details and accessing available download links for It Is Unique Official.
 
 Live site:
 - `https://sl.itisuniqueofficial.com`
@@ -9,7 +9,7 @@ Live site:
 
 - File detail pages powered by static JSON maps
 - Download links for supported providers
-- Simple GitHub Pages deployment
+- Automatic deployment from GitHub to Cloudflare Pages
 - Responsive static frontend
 
 ## Project Structure
@@ -21,30 +21,28 @@ Live site:
 - `tests/` contains unit tests (`npm test`) and post-build site checks
 - `map-1.json` and `map-2.json` store file metadata
 - `_includes/` contains shared Jekyll fragments
-- `_config.yml` configures the Pages site
+- `_config.yml` configures the Jekyll build and the site identity
+- `_headers` sets Cloudflare Pages response headers and caching
 
 ## Local Preview
 
-To preview locally with Jekyll:
+1. Install Ruby 3.4 (or newer) and Bundler.
+2. `bundle install`
+3. `bundle exec jekyll serve`, then open the local URL shown.
 
-1. Install Ruby and Bundler
-2. Install Jekyll: `gem install jekyll bundler`
-3. Run: `jekyll serve`
-4. Open the local URL shown in the terminal
+Run the tests with `npm test`, and the checks on a built site with `bundle exec jekyll build && node tests/check-site.js _site`.
 
 ## Deployment
 
-This repository is configured for GitHub Pages with a custom domain:
-- `sl.itisuniqueofficial.com`
+`GitHub repository -> Cloudflare Pages Git integration -> Cloudflare build -> Cloudflare Pages -> sl.itisuniqueofficial.com`
 
-Current site settings in `_config.yml`:
-
-```yml
-baseurl: ""
-url: "https://sl.itisuniqueofficial.com"
-```
-
-If the domain changes, update both `_config.yml` and `CNAME`.
+- Cloudflare Pages project: `secure-links`, connected to this repository, production branch `main`. Every push to `main` builds and deploys automatically; other branches and pull requests get preview deployments.
+- Build command: `npm test && bundle exec jekyll build --strict_front_matter && node tests/check-site.js _site`. Output directory: `_site`. Root directory: repository root. Build image v3 (Ruby 3.4, Node 22). Environment variable: `JEKYLL_ENV=production`. No secrets are needed or stored.
+- Because the unit tests and site checks are part of the build command, a failing test stops the deployment and the previous deployment keeps serving.
+- `.github/workflows/ci.yml` runs the same tests on GitHub for pushes and pull requests. It does not deploy.
+- Custom domain: `sl.itisuniqueofficial.com` (DNS `CNAME sl -> secure-links.pages.dev`, proxied). If the hostname changes, update `url` in `_config.yml` and the custom domain in the Pages project.
+- Roll back from the Cloudflare dashboard (Workers & Pages > secure-links > Deployments > a previous deployment > Rollback), or revert the commit.
+- Cloudflare Pages serves `/page.html` at `/page` and redirects the `.html` address, so the site links to extensionless addresses. The `*.pages.dev` address stays reachable (it cannot be switched off) but is sent with `X-Robots-Tag: noindex`.
 
 ## Link formats
 
@@ -65,15 +63,14 @@ Download buttons show provider names ("Download from MEGA", "Custom Download 1")
 
 Privacy Policy, Terms & Conditions, Disclaimer, Acceptable Use Policy, Copyright Policy and Contact are Markdown files in the repository root (`layout: legal`). Owner name, contact email, governing law and the last-updated date live in `_config.yml`; the footer and related-page lists come from `_data/legal.yml`. These pages are indexable (`index, follow`, canonical, sitemap); the viewer, generator and 404 page stay `noindex, nofollow`.
 
-The texts describe how the site works today (static hosting, client-side encryption, Google Analytics on the viewer page only, Cloudflare in front of GitHub Pages). They are operational disclosures, not legal advice: have them reviewed by a qualified lawyer (including against India's Digital Personal Data Protection Act, 2023 and its rules) and update them whenever the site's data practices change.
+The texts describe how the site works today (static hosting, client-side encryption, Google Analytics on the viewer page only, Cloudflare Pages hosting). They are operational disclosures, not legal advice: have them reviewed by a qualified lawyer (including against India's Digital Personal Data Protection Act, 2023 and its rules) and update them whenever the site's data practices change.
 
 ## Behavior notes
 
-- Maps are fetched with normal HTTP caching (GitHub Pages: `max-age=600` plus ETag), so edits appear within about ten minutes. Map entries may also contain `"links": [{"label": "...", "url": "https://..."}]`.
+- Map files are served with `Cache-Control: max-age=300, must-revalidate` (see `_headers`), so edits appear within about five minutes. CSS, JS and the icon sprite are versioned with the build time and cached for a year. Map entries may also contain `"links": [{"label": "...", "url": "https://..."}]`.
 - An empty or missing map shows a clear message.
 - Analytics (home page only) is configured to send the page path only, never the query string or `#k=` key.
-- Every page ships `<meta name="robots" content="noindex, nofollow">`. GitHub Pages cannot send an `X-Robots-Tag` header, so the meta tag is the only mechanism. `robots.txt` allows crawling so the directive can be read.
-- Deployment: `.github/workflows/pages-validation.yml` runs tests, builds with Jekyll, checks the output, then deploys via GitHub Actions.
+- Every page ships `<meta name="robots" content="noindex, nofollow">`. The meta tag is the indexing control for these pages (`_headers` additionally sends `X-Robots-Tag: noindex` for the `*.pages.dev` address). `robots.txt` allows crawling so the directive can be read.
 
 ## Data Format
 

@@ -1,7 +1,7 @@
 ---
 layout: legal
 meta_robots: "index, follow"
-permalink: /terms-and-conditions.html
+permalink: /terms-and-conditions
 title: Terms & Conditions
 meta_title: Terms & Conditions | Secure Links
 meta_description: The terms that apply when you use Secure Links to create or open download pages, including user responsibilities and limits of liability.
@@ -33,7 +33,7 @@ If you open links you are responsible for deciding whether to trust a destinatio
 
 ## 4. Permitted and prohibited use
 
-You may use the service lawfully for sharing content you are entitled to share. You may not use it in a way that breaks the <a href="{{ '/acceptable-use-policy.html' | relative_url }}">Acceptable Use Policy</a>, including distributing malware, phishing, fraud, or infringing or illegal content, or attempting to interfere with or exploit the site.
+You may use the service lawfully for sharing content you are entitled to share. You may not use it in a way that breaks the <a href="{{ '/acceptable-use-policy' | relative_url }}">Acceptable Use Policy</a>, including distributing malware, phishing, fraud, or infringing or illegal content, or attempting to interfere with or exploit the site.
 
 ## 5. Custom download URLs
 
@@ -53,7 +53,7 @@ The site's code is published under the MIT License in its public repository. The
 
 ## 9. Copyright and removal requests
 
-We respect intellectual property rights. See the <a href="{{ '/copyright-policy.html' | relative_url }}">Copyright Policy</a> for how to submit a complaint. We can only act on what we control, such as entries in our public data files or the site itself. We cannot remove files held by third parties or edit an encrypted link.
+We respect intellectual property rights. See the <a href="{{ '/copyright-policy' | relative_url }}">Copyright Policy</a> for how to submit a complaint. We can only act on what we control, such as entries in our public data files or the site itself. We cannot remove files held by third parties or edit an encrypted link.
 
 ## 10. Availability and changes
 
@@ -65,7 +65,7 @@ We may remove entries from our data files, change or restrict the site, or stop 
 
 ## 12. Disclaimer and limitation of liability
 
-The service is provided "as is" and "as available" without warranties of any kind, to the extent permitted by law. See the <a href="{{ '/disclaimer.html' | relative_url }}">Disclaimer</a>. To the extent permitted by applicable law, {{ site.owner }} is not liable for indirect, incidental, special or consequential losses, or for loss of data, profits or goodwill, or for any harm arising from third-party websites, downloaded files, or links created by others. Nothing in these Terms excludes liability that cannot be excluded under applicable law.
+The service is provided "as is" and "as available" without warranties of any kind, to the extent permitted by law. See the <a href="{{ '/disclaimer' | relative_url }}">Disclaimer</a>. To the extent permitted by applicable law, {{ site.owner }} is not liable for indirect, incidental, special or consequential losses, or for loss of data, profits or goodwill, or for any harm arising from third-party websites, downloaded files, or links created by others. Nothing in these Terms excludes liability that cannot be excluded under applicable law.
 
 ## 13. Indemnity
 
@@ -81,4 +81,4 @@ We may revise these Terms. The date at the top shows the latest revision. Contin
 
 ## 16. Contact
 
-Questions about these Terms: <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>, or see the <a href="{{ '/contact.html' | relative_url }}">contact page</a>.
+Questions about these Terms: <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>, or see the <a href="{{ '/contact' | relative_url }}">contact page</a>.

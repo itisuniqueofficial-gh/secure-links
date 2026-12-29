@@ -1,19 +1,19 @@
 # Pages listed in the footer and in the "related pages" navigation.
 - title: Privacy Policy
-  url: /privacy-policy.html
+  url: /privacy-policy
   icon: shield-halved
 - title: Terms & Conditions
-  url: /terms-and-conditions.html
+  url: /terms-and-conditions
   icon: file-contract
 - title: Disclaimer
-  url: /disclaimer.html
+  url: /disclaimer
   icon: triangle-exclamation
 - title: Acceptable Use Policy
-  url: /acceptable-use-policy.html
+  url: /acceptable-use-policy
   icon: ban
 - title: Copyright Policy
-  url: /copyright-policy.html
+  url: /copyright-policy
   icon: copyright
 - title: Contact
-  url: /contact.html
+  url: /contact
   icon: envelope

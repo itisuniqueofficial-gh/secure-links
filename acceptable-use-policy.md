@@ -1,12 +1,12 @@
 ---
 layout: legal
 meta_robots: "index, follow"
-permalink: /acceptable-use-policy.html
+permalink: /acceptable-use-policy
 title: Acceptable Use Policy
 meta_title: Acceptable Use Policy | Secure Links
 meta_description: Rules for using Secure Links, including prohibited content such as malware, phishing and infringing material, and how abuse reports are handled.
 ---
-This policy sets out what you may not do with Secure Links. It forms part of the <a href="{{ '/terms-and-conditions.html' | relative_url }}">Terms & Conditions</a>.
+This policy sets out what you may not do with Secure Links. It forms part of the <a href="{{ '/terms-and-conditions' | relative_url }}">Terms & Conditions</a>.
 
 ## Prohibited use
 
@@ -32,7 +32,7 @@ The generator accepts only public `https://` addresses and refuses other schemes
 
 ## Reporting abuse
 
-If you find a link that breaks this policy, email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> (see also the <a href="{{ '/contact.html' | relative_url }}">contact page</a>). Include the complete link (including the part after `#`, so that we can open it), what is wrong with it, and how we can reach you. Reports of infringement should follow the <a href="{{ '/copyright-policy.html' | relative_url }}">Copyright Policy</a>.
+If you find a link that breaks this policy, email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> (see also the <a href="{{ '/contact' | relative_url }}">contact page</a>). Include the complete link (including the part after `#`, so that we can open it), what is wrong with it, and how we can reach you. Reports of infringement should follow the <a href="{{ '/copyright-policy' | relative_url }}">Copyright Policy</a>.
 
 ## What we can do
 

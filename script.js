@@ -131,8 +131,8 @@
     var timer = controller && setTimeout(function () { controller.abort(); }, FETCH_TIMEOUT_MS);
     var problem = function (kind) { var e = new Error(kind); e.kind = kind; return e; };
 
-    // Default HTTP caching: GitHub Pages sends ETag and max-age=600, so repeat
-    // visits are cheap and metadata edits show up within about ten minutes.
+    // Default HTTP caching: _headers sets max-age=300 with revalidation, so repeat
+    // visits are cheap and metadata edits show up within about five minutes.
     fetch(mapFile, controller ? { signal: controller.signal } : undefined)
       .then(function (res) {
         if (res.status === 404) throw problem("missing");

@@ -1,7 +1,7 @@
 ---
 layout: legal
 meta_robots: "index, follow"
-permalink: /privacy-policy.html
+permalink: /privacy-policy
 title: Privacy Policy
 meta_title: Privacy Policy | Secure Links
 meta_description: How Secure Links handles information entered in the link generator, shared links, analytics, cookies and hosting logs.
@@ -13,7 +13,7 @@ This Privacy Policy explains what information is handled when you use Secure Lin
 - Secure Links is a static website. We do not run accounts, a database, or a server that stores the file details you enter.
 - The link generator works in your browser. Your input is encrypted in your browser and the result is placed in the link. We do not receive it.
 - Anyone who holds a complete shared link can open it and read what it contains, including the download addresses.
-- Like any website, the hosting providers receive technical request data. The home page also uses Google Analytics.
+- Like any website, the hosting provider receives technical request data. The home page also uses Google Analytics.
 
 ## 2. Information you enter in the link generator
 
@@ -45,12 +45,12 @@ Encryption in the link keeps the details out of the readable web address and out
 ## 6. Analytics and cookies
 
 - **Google Analytics.** The home page (the page that displays file information) loads Google Analytics, a service of Google LLC. Google may set first-party cookies (for example names beginning with `_ga`) and collect information such as your IP address-derived approximate location, browser and device type, and page views. We configure it to report only the page path, so the query string and the key after `#` are not included. The link generator, the legal pages and the error page do not load Google Analytics. Google handles this data under its own privacy policy. You can block it through your browser settings, content blockers, or Google's browser opt-out add-on. The site does not currently show a cookie consent banner.
-- **Cloudflare.** The site's domain is served through Cloudflare in front of GitHub Pages. Cloudflare processes requests to deliver and protect the site, and may provide its own aggregated, cookie-free web analytics. See Cloudflare's privacy policy for details.
+- **Cloudflare.** The site is hosted on Cloudflare Pages and its domain is served through Cloudflare. Cloudflare processes requests to deliver and protect the site, and may provide its own aggregated, cookie-free web analytics. See Cloudflare's privacy policy for details.
 - We do not use advertising or marketing trackers, and we do not sell personal information.
 
 ## 7. Hosting and server logs
 
-The site is hosted on GitHub Pages (GitHub, Inc., a Microsoft company). GitHub and Cloudflare receive technical data when you request a page, such as your IP address, the requested address, the time, and your browser's user agent. We do not operate these logs and do not use them to identify individual visitors. Their retention is governed by those providers.
+The site is hosted on Cloudflare Pages (Cloudflare, Inc.). Its source code is kept in a public GitHub repository (GitHub, Inc., a Microsoft company), which is not involved in serving pages to visitors. Cloudflare receives technical data when you request a page, such as your IP address, the requested address, the time, and your browser's user agent. We do not operate these logs and do not use them to identify individual visitors. Their retention is governed by Cloudflare.
 
 ## 8. External download providers and websites
 
@@ -61,7 +61,7 @@ Download buttons lead to websites that we do not own or control, such as MEGA, G
 - We do not store generator input, so there is nothing to delete on our side.
 - Entries added to our public data files remain visible while they are in the repository, and earlier versions remain in its history. We can remove an entry on request, but copies made by others cannot be recalled.
 - Because encrypted links are not stored by us, we cannot list, edit or revoke a specific encrypted link. Removing the file from the download provider is what stops a download.
-- Logs and analytics data held by GitHub, Cloudflare and Google follow their retention periods.
+- Logs and analytics data held by Cloudflare and Google follow their retention periods.
 
 ## 10. Security
 
@@ -77,7 +77,7 @@ Depending on where you live, including under India's Digital Personal Data Prote
 
 ## 13. Contact
 
-For privacy questions or requests, email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> or see the <a href="{{ '/contact.html' | relative_url }}">contact page</a>.
+For privacy questions or requests, email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> or see the <a href="{{ '/contact' | relative_url }}">contact page</a>.
 
 ## 14. Changes to this policy
 

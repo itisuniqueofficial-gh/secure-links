@@ -1,12 +1,12 @@
 ---
 layout: legal
 meta_robots: "index, follow"
-permalink: /disclaimer.html
+permalink: /disclaimer
 title: Disclaimer
 meta_title: Disclaimer | Secure Links
 meta_description: What Secure Links does and does not guarantee about external download destinations, file availability, safety and integrity.
 ---
-Please read this Disclaimer together with the <a href="{{ '/terms-and-conditions.html' | relative_url }}">Terms & Conditions</a>.
+Please read this Disclaimer together with the <a href="{{ '/terms-and-conditions' | relative_url }}">Terms & Conditions</a>.
 
 ## What Secure Links is
 
@@ -41,4 +41,4 @@ To the extent permitted by law, {{ site.owner }} is not responsible for losses t
 
 ## Contact
 
-Questions: <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> or the <a href="{{ '/contact.html' | relative_url }}">contact page</a>.
+Questions: <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a> or the <a href="{{ '/contact' | relative_url }}">contact page</a>.

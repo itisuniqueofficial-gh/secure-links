@@ -16,7 +16,7 @@ const APP = ["index.html", "tool.html", "404.html"];
 
 for (const f of ["index.html", "tool.html", "404.html", "styles.css", "lib.js", "ui.js", "script.js", "tool.js",
   "icons.svg", "_headers", ...LEGAL, "sitemap.xml", "map-1.json", "map-2.json", "robots.txt", "favicon.svg", "favicon.ico",
-  "apple-touch-icon.png", "social-preview.png", "CNAME"]) {
+  "apple-touch-icon.png", "social-preview.png"]) {
   if (!exists(f)) fail(`missing ${f}`);
 }
 for (const f of ["tests", "package.json", "Gemfile", "README.md"]) {
@@ -63,10 +63,12 @@ for (const page of [...APP, ...LEGAL]) {
     if (html.replace(/<[^>]+>/g, " ").split(/\s+/).length < 250) fail(`${page}: content too short`);
   }
   if (!/class="site-footer"/.test(html)) fail(`${page}: missing shared footer`);
-  for (const l of LEGAL) if (!html.includes(`href="/${l}"`)) fail(`${page}: footer is missing a link to ${l}`);
+  for (const l of LEGAL) if (!html.includes(`href="/${l.replace(".html", "")}"`)) fail(`${page}: footer is missing a link to ${l}`);
   for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)"/g)) {
+    // Cloudflare Pages serves /name.html at /name, so extensionless links map to name.html
     const target = m[1] === "/" ? "index.html" : m[1].slice(1);
-    if (!exists(target)) fail(`${page}: broken local reference ${m[1]}`);
+    if (/\.html$/.test(m[1])) fail(`${page}: link ${m[1]} would redirect; use the extensionless address`);
+    if (!exists(target) && !exists(target + ".html")) fail(`${page}: broken local reference ${m[1]}`);
   }
 }
 
@@ -76,7 +78,8 @@ if (exists("index.html")) {
 }
 if (exists("sitemap.xml")) {
   const sm = read("sitemap.xml");
-  for (const l of LEGAL) if (!sm.includes("/" + l)) fail(`sitemap is missing ${l}`);
+  for (const l of LEGAL) if (!sm.includes("/" + l.replace(".html", "") + "<")) fail(`sitemap is missing ${l}`);
+  if (/\.html</.test(sm)) fail("sitemap URLs must be extensionless");
   for (const l of APP) if (sm.includes("/" + l.replace("index.html", ""))  && l !== "index.html" && sm.includes(l)) fail(`sitemap lists noindex page ${l}`);
   if (/tool\.html/.test(sm)) fail("sitemap lists a noindex page");
 }
